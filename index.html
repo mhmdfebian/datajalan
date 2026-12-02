@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataJalan · Belajar Data Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design Read: situs belajar berbasis konten untuk calon & praktisi data engineer Indonesia,
+   bahasa visual buku teks teknis yang tenang. Dial ENERGY 1 / RHYTHM 2 / MOTION 1.
+   Alasan keputusan (R-31):
+   - Warna: tinta gelap + satu biru untuk tautan/aksi; terang default karena ini bacaan panjang, gelap tersedia lewat toggle.
+   - Motif identitas: penanda medallion (bronze/silver/gold) menandai tingkat kesulitan di jalur, lab, dan soal.
+   - Tipografi: IBM Plex Sans + Plex Mono, keluarga yang dirancang untuk dokumentasi teknis; mono hanya untuk kode.
+   - Layout: kolom teks sempit untuk membaca, tabel dan daftar alih-alih kartu seragam; kartu hanya untuk alat kerja.
+   - Gerak: hanya transisi hover dan perpindahan baris di visual shuffle (menjelaskan data berpindah), mati saat reduced motion.
+   - Radius 6px kontrol, 10px panel; tanpa bayangan, elevasi tidak diperlukan di halaman datar. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#15181c);--sf:light-dark(#f4f5f3,#1d2126);--sf2:light-dark(#eceeea,#262b31);
+ --ink:light-dark(#1a1d21,#e9ecef);--mut:light-dark(#575e6b,#a7afba);--line:light-dark(#dcdfe3,#323840);
+ --blue:light-dark(#1a56b8,#86b4ff);--onblue:light-dark(#ffffff,#0d1b33);
+ --br:light-dark(#9a5a26,#dca06e);--sv:light-dark(#66727f,#b9c3cd);--gd:light-dark(#8a6508,#e6b84e);
+ --ok:light-dark(#1d6f45,#7fd3a6);--err:light-dark(#a8261e,#ff9a8f);
+ --mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-underline-offset:3px}
+h1,h2,h3,h4{line-height:1.2;text-wrap:balance;margin:0 0 .5em;font-weight:600}
+h1{font-size:clamp(30px,4.2vw,44px);letter-spacing:-.01em}h2{font-size:clamp(24px,2.8vw,32px)}h3{font-size:19px}h4{font-size:16.5px}
+p{margin:0 0 1em;max-width:68ch}ul,ol{padding-left:22px}li{margin:4px 0}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band.alt{background:var(--sf);border-block:1px solid var(--line)}
+.wrap{max-width:1160px;margin:0 auto}.narrow{max-width:780px;margin:0 auto}
+.mut{color:var(--mut)}.small{font-size:14.5px}.note{font-size:14px;color:var(--mut)}
+code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere;background:var(--sf);padding:1px 5px;border-radius:4px}
+pre{font:13.5px/1.6 var(--mono);background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 1.2em;overflow-x:auto}
+pre code{background:none;padding:0}
+html{scroll-padding-top:84px}
+button,.btn{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--ink);background:var(--sf)}
+button:active,.btn:active{transform:translateY(1px)}
+.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pri:hover{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+summary,label[for],select{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:16px "IBM Plex Sans",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px;width:100%}
+input:hover,select:hover,textarea:hover{border-color:var(--mut)}
+textarea{font-family:var(--mono);font-size:14.5px;line-height:1.55;resize:vertical}
+label{font-size:14.5px;color:var(--mut);display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.chip{font:500 14.5px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true],.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+/* motif medallion: tingkat kesulitan */
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.lv i{display:inline-flex;gap:2px}.lv i b{width:7px;height:12px;border-radius:2px;background:var(--line)}
+.lv.l1{color:var(--br)}.lv.l1 i b:nth-child(1){background:var(--br)}
+.lv.l2{color:var(--sv)}.lv.l2 i b:nth-child(-n+2){background:var(--sv)}
+.lv.l3{color:var(--gd)}.lv.l3 i b{background:var(--gd)}
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);min-height:64px;max-width:1260px;margin:0 auto}
+.wm{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;flex:none}
+#nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+#nav a{color:var(--mut);text-decoration:none;padding:9px 10px;border-radius:6px;font-weight:500;font-size:15px}
+#nav a:hover{color:var(--ink);background:var(--sf)}#nav a[aria-current=page]{color:var(--ink);background:var(--sf2)}
+#menuBtn{display:none}
+@media(max-width:1180px){#menuBtn{display:inline-flex;margin-left:auto}#nav{display:none;position:absolute;left:0;right:0;top:64px;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:8px max(5vw,16px) 16px}#nav.open{display:flex}#nav a{min-height:44px;display:flex;align-items:center}.hd{position:relative}}
+.view{display:none}.view.on{display:block}
+/* beranda */
+.home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:start}
+.path{list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
+.path li{margin:0;border-bottom:1px solid var(--line)}
+.path a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;padding:14px 4px;text-decoration:none;color:var(--ink);align-items:baseline}
+.path a:hover{background:var(--sf)}
+.path .n{font-weight:700;font-size:20px;color:var(--mut)}.path .t{font-weight:600}.path .d{grid-column:2/4;font-size:14.5px;color:var(--mut)}
+.path .p{font-size:14px;color:var(--mut);white-space:nowrap}
+.try{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.home,.try{grid-template-columns:1fr}}
+.news{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:1px solid var(--line)}
+.news .d{color:var(--mut);font-size:14.5px}
+.news h3{margin-bottom:4px}
+@media(max-width:600px){.news{grid-template-columns:1fr}}
+/* jalur */
+.stage{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:24px 0;border-top:1px solid var(--line)}
+.stage .num{font-size:34px;font-weight:700;color:var(--mut);line-height:1}
+.items{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.items li{margin:0}
+.item{width:100%;justify-content:flex-start;text-align:left;font-weight:500;gap:12px;background:transparent}
+.item .k{font-size:13px;color:var(--mut);width:62px;flex:none}
+.item .s{margin-left:auto;font-size:13.5px;color:var(--mut)}.item.done .s{color:var(--ok);font-weight:600}
+.meter{height:6px;background:var(--sf2);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ink);transition:width .3s}
+/* lab */
+.lab{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+.exlist{list-style:none;padding:0;margin:0;display:grid;gap:6px}.exlist li{margin:0}
+.exbtn{width:100%;justify-content:space-between;text-align:left;font-weight:500;background:transparent;padding:8px 12px;min-height:48px}
+.exbtn[aria-current=true]{border-color:var(--ink);background:var(--sf)}
+.exbtn .ok{color:var(--ok);font-weight:700}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mut)}
+.tabs button:hover{color:var(--ink);background:var(--sf)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.res{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.res table{font-family:var(--mono);font-size:13px}.res td,.res th{white-space:nowrap}
+.verdict{padding:12px 16px;border-radius:6px;margin:12px 0;font-weight:500;border:1px solid var(--line);background:var(--sf)}
+.verdict.ok{color:var(--ok);border-color:var(--ok)}.verdict.no{color:var(--err);border-color:var(--err)}
+.ai{white-space:pre-wrap;background:var(--sf);border:1px solid var(--line);padding:12px 16px;border-radius:6px;margin-top:12px;font-size:15px}
+/* visual */
+.vz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.vz{grid-template-columns:1fr}}
+.jt td,.jt th{padding:6px 8px}
+.jt tr.hit td{background:var(--sf2)}.jt tr.miss td{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line)}
+.jt td.null{color:var(--err);font-style:italic}
+svg text{font-family:"IBM Plex Sans",sans-serif}
+.rec{transition:transform .9s cubic-bezier(.6,.05,.3,1)}
+.files{font:13px var(--mono);display:grid;gap:4px}
+.files div{padding:5px 8px;border-radius:4px;background:var(--sf)}
+.files .add{color:var(--ok)}.files .rm{color:var(--err);text-decoration:line-through}
+.folder{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);margin-bottom:6px;font:13.5px var(--mono);transition:background .2s}
+.folder.scan{background:var(--sf2);border-color:var(--ink)}.folder.skip{color:var(--mut)}
+.vblock{padding:28px 0;border-top:1px solid var(--line)}
+/* kamus */
+.letter{font-size:28px;font-weight:700;color:var(--mut);margin:28px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.term{padding:16px 0;border-bottom:1px solid var(--line)}
+.term.hl{background:var(--sf);box-shadow:-12px 0 0 var(--sf),12px 0 0 var(--sf)}
+.term h3{margin:0}.term .en{font-size:14.5px;color:var(--mut);margin-bottom:6px}
+.term .eg{margin-top:6px}
+/* uji */
+.q .opt{display:flex;width:100%;text-align:left;margin:8px 0;padding:10px 14px;font-weight:400;min-height:48px;line-height:1.45}
+.q .opt.right{border-color:var(--ok);color:var(--ok);font-weight:600}.q .opt.wrong{border-color:var(--err);color:var(--err)}
+.q .opt[aria-pressed=true]{border-color:var(--ink);background:var(--sf2);font-weight:600}
+.expl{background:var(--sf);border-radius:6px;padding:12px 16px;margin-top:10px;font-size:15.5px}
+.timer{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+details.case{border-top:1px solid var(--line);padding:4px 0}
+details.case summary{padding:14px 0;font-weight:600;font-size:17.5px;min-height:44px}
+details.case summary:hover{color:var(--blue)}
+.cols3{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.dom{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dom span:last-child{white-space:nowrap;font-weight:600}
+/* karier */
+.filters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:12px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:18px 0;border-top:1px solid var(--line);align-items:center}
+.job h3{margin:0}.job .meta{font-size:14.5px;color:var(--mut)}
+.job .tools{font-size:14px}.job .act{grid-row:1/4;grid-column:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sample{font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+@media(max-width:640px){.job{grid-template-columns:1fr}.job .act{grid-row:auto;grid-column:1;justify-content:flex-start}}
+/* panduan */
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+article.guide{padding:36px 0;border-top:1px solid var(--line)}
+article.guide h3{margin-top:26px}
+figure{margin:0 0 1.4em}figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);color:var(--mut);font-size:14.5px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>try{const t=localStorage.getItem('dj.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header><div class="hd">
+  <a class="wm" href="#beranda">DataJalan</a>
+  <button id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Navigasi utama">
+    <a href="#beranda">Beranda</a><a href="#jalur">Jalur belajar</a><a href="#panduan">Panduan Fabric</a><a href="#kamus">Kamus</a><a href="#visual">Visual</a><a href="#lab">Lab SQL</a><a href="#uji">Sertifikasi &amp; interview</a><a href="#karier">Lowongan</a><a href="#kabar">Kabar</a>
+  </nav>
+  <button id="themeBtn" class="chip" aria-pressed="false">Mode gelap</button>
+</div></header>
+
+<main>
+<!-- BERANDA -->
+<section class="view" id="v-beranda">
+  <div class="band"><div class="wrap home">
+    <div>
+      <h1>Belajar data engineering dari SQL sampai lakehouse, dalam bahasa Indonesia</h1>
+      <p>Materi bertahap, soal SQL yang dinilai langsung di browser, persiapan DP-600/DP-700 dan interview, serta lowongan kerja data. Setiap istilah di kamus tertaut ke visual atau soal, jadi Anda bisa langsung mencoba apa yang baru dibaca.</p>
+      <p class="mut small">Progres tersimpan di browser ini, tanpa perlu akun.</p>
+      <div class="row"><a class="btn pri" id="homeNext" href="#jalur">Buka jalur belajar</a></div>
+    </div>
+    <div>
+      <h2 class="small mut" style="font-size:15px;font-weight:600;margin-bottom:10px">Enam tahap jalur belajar</h2>
+      <ol class="path" id="homePath"></ol>
+    </div>
+  </div></div>
+
+  <div class="band alt"><div class="wrap try" id="homeTry">
+    <div>
+      <h2>Coba satu soal sekarang</h2>
+      <p id="tryQ" class="mut">Memuat soal…</p>
+      <a class="btn pri" href="#lab" data-ex="dedup">Kerjakan soal deduplikasi</a>
+    </div>
+    <div><div class="note" style="margin-bottom:6px">Data contoh: pelanggan_raw</div><div class="res" id="tryData"><p class="note" style="padding:12px">Memuat data…</p></div></div>
+  </div></div>
+
+  <div class="band"><div class="wrap narrow">
+    <h2>Kabar terbaru</h2>
+    <div id="homeNews"></div>
+    <a href="#kabar">Semua kabar dan pendaftaran newsletter</a>
+  </div></div>
+</section>
+
+<!-- JALUR -->
+<section class="view" id="v-jalur"><div class="band"><div class="wrap narrow">
+  <h2>Jalur belajar data engineer</h2>
+  <p class="mut">Enam tahap, dari SQL dasar sampai menjalankan lakehouse di Microsoft Fabric. Buka materi untuk menandainya sudah dibaca. Soal lab tercentang otomatis saat jawaban Anda benar.</p>
+  <div class="row" style="margin:16px 0 8px"><div style="flex:1;max-width:360px"><div class="meter"><i id="mPath" style="width:0"></i></div></div><span id="stPath" class="mut small">0% selesai</span></div>
+  <div id="roadmap"></div>
+</div></div></section>
+
+<!-- PANDUAN -->
+<section class="view" id="v-panduan"><div class="band"><div class="wrap narrow">
+  <h2>Panduan Microsoft Fabric</h2>
+  <p class="mut">Studi kasus dan resep yang bisa langsung dipraktikkan. Fitur Fabric berubah tiap bulan; cek dokumentasi resmi sebelum memakai nama setelan atau angka di produksi.</p>
+  <div class="toc"><a class="chip" href="#g-medallion">Studi kasus medallion</a><a class="chip" href="#g-incremental">Incremental load dan MERGE</a><a class="chip" href="#g-cu">Menghemat CU</a><a class="chip" href="#g-migrasi">Migrasi ke Fabric</a></div>
+
+  <article class="guide" id="g-medallion">
+    <h2>Studi kasus: medallion untuk data penjualan jaringan toko</h2>
+    <p>Sebuah jaringan 120 toko mengirim file transaksi harian (CSV) ke ADLS dan menyimpan master produk di Azure SQL. Manajemen ingin dashboard penjualan harian yang tetap benar walau file datang terlambat atau terkirim dua kali.</p>
+    <figure>
+      <svg viewBox="0 0 640 230" width="640" height="230" style="width:100%;height:auto;display:block" role="img" aria-labelledby="figT">
+        <title id="figT">Alur data dari sumber ke bronze, silver, gold, lalu ke Power BI</title>
+        <g fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"><path d="M96 60 C130 60 130 110 160 110"/><path d="M96 160 C130 160 130 120 160 120"/><path d="M256 115 H296"/><path d="M392 115 H432"/><path d="M528 115 H560"/></g>
+        <g font-size="13" fill="currentColor"><rect x="16" y="38" width="80" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="56" y="65" text-anchor="middle">CSV toko</text>
+          <rect x="16" y="138" width="80" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="56" y="165" text-anchor="middle">Azure SQL</text></g>
+        <g><rect x="160" y="80" width="96" height="70" rx="8" fill="#8a4f1f"/><rect x="296" y="80" width="96" height="70" rx="8" fill="#5f6b77"/><rect x="432" y="80" width="96" height="70" rx="8" fill="#7a5a06"/></g>
+        <g font-size="15" font-weight="600" fill="#fff" text-anchor="middle"><text x="208" y="120">Bronze</text><text x="344" y="120">Silver</text><text x="480" y="120">Gold</text></g>
+        <g font-size="13" fill="currentColor" text-anchor="middle"><text x="208" y="176">apa adanya</text><text x="344" y="176">bersih, unik</text><text x="480" y="176">siap laporan</text><text x="600" y="120">Power BI</text></g>
+      </svg>
+      <figcaption>Tiga lapisan lakehouse dalam studi kasus ini.</figcaption>
+    </figure>
+    <h3>Desain</h3>
+    <p>Satu workspace per lingkungan (dev, test, prod) dan satu Lakehouse per lapisan: <code>lh_bronze</code>, <code>lh_silver</code>, <code>lh_gold</code>. File di ADLS tidak disalin; cukup dibuat <a href="#kamus" data-term="shortcut">shortcut</a> ke folder Files di bronze. Master produk direplikasi dengan Mirroring atau Copy activity.</p>
+    <h3>Bronze: simpan apa adanya, tambah metadata</h3>
+<pre><code>from pyspark.sql import functions as F
+raw = (spark.read.option("header", True).csv("Files/transaksi/2026/12/01/*.csv")
+        .withColumn("_sumber_file", F.input_file_name())
+        .withColumn("_dimuat_pada", F.current_timestamp()))
+raw.write.mode("append").saveAsTable("lh_bronze.transaksi_raw")</code></pre>
+    <h3>Silver: bersihkan, ketik ulang, buang duplikat, lalu MERGE</h3>
+<pre><code>from delta.tables import DeltaTable
+from pyspark.sql import Window
+w = Window.partitionBy("id_transaksi").orderBy(F.col("_dimuat_pada").desc())
+bersih = (spark.table("lh_bronze.transaksi_raw")
+  .filter(F.col("_dimuat_pada") &gt;= F.date_sub(F.current_date(), 3))
+  .withColumn("tanggal", F.to_date("tanggal"))
+  .withColumn("nilai", F.col("nilai").cast("decimal(18,2)"))
+  .filter("id_transaksi IS NOT NULL AND nilai &gt;= 0")
+  .withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn"))
+(DeltaTable.forName(spark, "lh_silver.transaksi").alias("t")
+  .merge(bersih.alias("s"), "t.id_transaksi = s.id_transaksi")
+  .whenMatchedUpdateAll().whenNotMatchedInsertAll().execute())</code></pre>
+    <p>MERGE dengan kunci unik membuat file yang terkirim dua kali tidak menggandakan angka. Itulah arti <a href="#kamus" data-term="idempotent">idempoten</a>.</p>
+    <h3>Gold: tabel ringkas untuk Power BI</h3>
+<pre><code>spark.sql("""
+CREATE OR REPLACE TABLE lh_gold.penjualan_harian AS
+SELECT t.tanggal, t.id_toko, p.kategori,
+       SUM(t.nilai) AS omzet, COUNT(*) AS jumlah_transaksi
+FROM lh_silver.transaksi t
+JOIN lh_silver.produk p ON p.id_produk = t.id_produk
+GROUP BY t.tanggal, t.id_toko, p.kategori
+""")</code></pre>
+    <p>Semantic model memakai mode <a href="#kamus" data-term="direct-lake">Direct Lake</a> di atas <code>lh_gold</code>, jadi tidak ada refresh import yang berat. Untuk tabel gold yang besar, menulis ulang seluruh tabel tiap hari itu boros; ganti dengan MERGE untuk tanggal yang tersentuh saja.</p>
+    <h3>Pelajaran dari kasus ini</h3>
+    <ul><li>Bronze hanya ditambah (append). Kalau logika silver salah, Anda tinggal memproses ulang dari bronze.</li><li>Kolom <code>_sumber_file</code> mempercepat penelusuran angka yang aneh sampai ke file asalnya.</li><li>Jendela 3 hari di silver menangkap data terlambat tanpa membaca ulang seluruh riwayat.</li></ul>
+  </article>
+
+  <article class="guide" id="g-incremental">
+    <h2>Incremental load dengan watermark dan MERGE</h2>
+    <p>Pola paling umum untuk tabel sumber yang punya kolom <code>updated_at</code>. Latih logikanya dulu di <a href="#lab" data-ex="incremental">soal lab incremental load</a>.</p>
+    <ol>
+      <li><b>Lookup</b> di Data pipeline membaca watermark terakhir dari tabel kontrol, misalnya <code>SELECT last_loaded_at FROM ctl.watermark WHERE tabel='orders'</code>.</li>
+      <li><b>Copy activity</b> menjalankan query sumber <code>WHERE updated_at &gt; '@{activity('Lookup').output.firstRow.last_loaded_at}'</code> dan menulis ke tabel staging di bronze (mode overwrite).</li>
+      <li><b>Notebook</b> menjalankan MERGE dari staging ke silver dengan kunci bisnis.</li>
+      <li>Notebook yang sama <b>memperbarui watermark</b> ke <code>MAX(updated_at)</code> dari staging, hanya bila langkah 1 sampai 3 sukses.</li>
+    </ol>
+<pre><code># Notebook langkah 3 dan 4
+stg = spark.table("lh_bronze.stg_orders")
+if stg.limit(1).count() &gt; 0:
+    (DeltaTable.forName(spark, "lh_silver.orders").alias("t")
+       .merge(stg.alias("s"), "t.order_id = s.order_id")
+       .whenMatchedUpdateAll(condition="s.updated_at &gt; t.updated_at")
+       .whenNotMatchedInsertAll().execute())
+    wm_baru = stg.agg(F.max("updated_at")).first()[0]
+    spark.sql(f"UPDATE ctl.watermark SET last_loaded_at = '{wm_baru}' WHERE tabel = 'orders'")</code></pre>
+    <p><b>Kalau sumber tidak punya updated_at,</b> pakai <a href="#kamus" data-term="cdc">CDC</a> (Mirroring atau change tracking di SQL Server), bandingkan hash baris, atau muat ulang penuh tabel kecil. Jangan menebak dari kolom tanggal transaksi saja; baris yang diubah tanpa mengganti tanggal akan terlewat.</p>
+  </article>
+
+  <article class="guide" id="g-cu">
+    <h2>Menghemat Capacity Unit (CU)</h2>
+    <p>Semua item Fabric memakai kapasitas yang sama. Memahami cara Fabric menghitung dan meratakan pemakaian CU membantu Anda mencegah throttling.</p>
+    <h3>Cara kerja smoothing dan throttling</h3>
+    <p>Fabric meratakan operasi <b>interaktif</b> (query laporan, query SQL) dalam jendela pendek, minimal sekitar 5 menit, dan operasi <b>background</b> (refresh, notebook terjadwal, pipeline) selama 24 jam. Bila pemakaian melampaui kapasitas, Fabric meminjam dari jatah masa depan. Semakin besar pinjamannya, semakin keras pembatasannya:</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Pinjaman CU ke masa depan</th><th>Dampak</th></tr></thead>
+      <tbody>
+        <tr><td>Sampai 10 menit</td><td>Perlindungan overage, belum ada pembatasan</td></tr>
+        <tr><td>10 sampai 60 menit</td><td>Operasi interaktif ditunda</td></tr>
+        <tr><td>60 menit sampai 24 jam</td><td>Operasi interaktif ditolak</td></tr>
+        <tr><td>Lebih dari 24 jam</td><td>Operasi background juga ditolak</td></tr>
+      </tbody></table></div>
+    <p class="note">Ambang mengikuti dokumentasi Fabric saat panduan ini ditulis. Cek halaman "Fabric throttling policy" untuk versi terbaru.</p>
+    <h3>Kebiasaan yang paling berdampak</h3>
+    <ol>
+      <li>Pasang <b>Fabric Capacity Metrics app</b> dan cek tiap minggu item mana yang paling boros.</li>
+      <li>Jadwalkan job berat di luar jam sibuk laporan.</li>
+      <li>Rapatkan file kecil dengan <code>OPTIMIZE</code> secara berkala, dan aktifkan optimize write untuk tabel yang sering ditulis.</li>
+      <li>Periksa profil Spark dan <a href="#kamus" data-term="vorder">V-Order</a>: V-Order mempercepat pembacaan oleh Direct Lake dan Power BI, tetapi menambah biaya tulis. Aktifkan untuk tabel gold yang banyak dibaca.</li>
+      <li>Baca hanya yang perlu: filter partisi atau tanggal sedini mungkin, pilih kolom secara eksplisit.</li>
+      <li>Pakai starter pool dan mode high concurrency agar notebook tidak terus membuat sesi baru. Atur timeout supaya sesi menganggur cepat berhenti.</li>
+      <li>Untuk replikasi sederhana, Mirroring atau Copy job umumnya lebih hemat daripada notebook buatan sendiri.</li>
+      <li>Di Dataflow Gen2, matikan staging untuk kueri kecil yang tidak memerlukannya.</li>
+      <li>Pilih Direct Lake untuk model besar alih-alih refresh import penuh berkali-kali sehari.</li>
+      <li>Kapasitas F SKU di Azure bisa di-pause. Matikan kapasitas dev di luar jam kerja.</li>
+    </ol>
+  </article>
+
+  <article class="guide" id="g-migrasi">
+    <h2>Migrasi ETL lama ke Microsoft Fabric</h2>
+    <p>Berlaku untuk Informatica PowerCenter, SSIS, Azure Data Factory, maupun Synapse. Jangan memindahkan desain lama satu per satu; manfaatkan migrasi untuk merapikan.</p>
+    <h3>Padanan komponen</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Sistem lama</th><th>Padanan di Fabric</th><th>Catatan</th></tr></thead>
+      <tbody>
+        <tr><td>Workflow Informatica, paket SSIS</td><td>Data pipeline</td><td>Orkestrasi, jadwal, retry, parameter</td></tr>
+        <tr><td>Mapping Informatica, data flow SSIS</td><td>Notebook PySpark atau Dataflow Gen2</td><td>Notebook untuk logika rumit dan volume besar</td></tr>
+        <tr><td>Lookup transformation</td><td>Join (broadcast untuk tabel kecil)</td><td>Waspadai kunci ganda di tabel lookup</td></tr>
+        <tr><td>Update Strategy, SCD wizard</td><td>MERGE INTO di Delta</td><td>Lihat <a href="#lab" data-ex="scd2">soal SCD Type 2</a></td></tr>
+        <tr><td>Sequence Generator</td><td>Kolom identitas, atau ROW_NUMBER ditambah offset</td><td>Hindari angka yang bergantung pada urutan eksekusi</td></tr>
+        <tr><td>Parameter file</td><td>Parameter pipeline, variable library</td><td>Pisahkan nilai per lingkungan</td></tr>
+        <tr><td>Pipeline ADF</td><td>Data pipeline Fabric</td><td>Aktivitas sangat mirip; cek konektor dan gateway</td></tr>
+        <tr><td>Synapse dedicated SQL pool</td><td>Fabric Warehouse</td><td>Periksa fitur T-SQL yang belum didukung</td></tr>
+        <tr><td>Synapse Spark</td><td>Notebook Fabric</td><td>Ganti <code>mssparkutils</code> dengan <code>notebookutils</code></td></tr>
+      </tbody></table></div>
+    <h3>Urutan kerja</h3>
+    <ol>
+      <li><b>Inventaris:</b> catat semua workflow, sumber, target, jadwal, dan ketergantungan, lalu kelompokkan menurut tingkat kerumitan.</li>
+      <li><b>Desain target:</b> workspace per domain dan lingkungan, lakehouse atau warehouse, lapisan medallion, konvensi nama.</li>
+      <li><b>Pilot:</b> pindahkan satu domain kecil tapi lengkap sampai laporannya.</li>
+      <li><b>Konversi dan rekonsiliasi:</b> bandingkan jumlah baris, total angka penting, dan sampel baris antara sistem lama dan baru.</li>
+      <li><b>Jalan paralel:</b> jalankan keduanya selama 2 sampai 4 siklus bisnis dan catat selisihnya.</li>
+      <li><b>Cutover:</b> pindahkan konsumen, jadikan sistem lama baca saja, lalu dekomisi.</li>
+      <li><b>Optimasi:</b> setelah stabil, ukur pemakaian CU dan rapikan job yang boros.</li>
+    </ol>
+<pre><code># Rekonsiliasi: bandingkan agregat per tanggal
+lama = spark.read.jdbc(url_lama, "dbo.fakta_penjualan", properties=prop)
+baru = spark.table("lh_silver.transaksi")
+cek = (lama.groupBy("tanggal").agg(F.sum("nilai").alias("lama"))
+   .join(baru.groupBy("tanggal").agg(F.sum("nilai").alias("baru")), "tanggal", "full")
+   .filter("lama IS NULL OR baru IS NULL OR abs(lama - baru) &gt; 0.01"))
+display(cek)</code></pre>
+  </article>
+</div></div></section>
+
+<!-- KAMUS -->
+<section class="view" id="v-kamus"><div class="band"><div class="wrap narrow">
+  <h2>Kamus istilah data engineering</h2>
+  <p class="mut">Penjelasan sederhana dengan contoh kasus. Sebagian besar istilah tertaut ke visual atau soal latihan.</p>
+  <div class="row" style="margin:16px 0 4px"><div style="flex:1;min-width:220px;max-width:440px"><label for="kq">Cari istilah</label><input id="kq" type="search" placeholder="misalnya idempoten, CDC, shuffle"></div><span class="mut small" id="kn" aria-live="polite"></span></div>
+  <div id="kamus"></div>
+</div></div></section>
+
+<!-- VISUAL -->
+<section class="view" id="v-visual"><div class="band"><div class="wrap">
+  <h2>Visual konsep</h2>
+  <p class="mut">Ubah parameter lalu perhatikan apa yang terjadi pada data.</p>
+  <div class="toc"><a class="chip" href="#vz-join">Jenis join</a><a class="chip" href="#vz-shuffle">Shuffle dan skew di Spark</a><a class="chip" href="#vz-partisi">Partition pruning</a><a class="chip" href="#vz-delta">Delta time travel</a></div>
+
+  <div class="vblock" id="vz-join">
+    <h3>Jenis join</h3>
+    <div class="row" id="jtype" role="group" aria-label="Jenis join" style="margin-bottom:14px"></div>
+    <div class="vz">
+      <div><div class="note">pelanggan</div><div class="scroll"><table class="jt" id="jl"></table></div>
+           <div class="note" style="margin-top:14px">pesanan</div><div class="scroll"><table class="jt" id="jr"></table></div></div>
+      <div><pre id="jsql"></pre><div class="note">Hasil, <span id="jcount"></span></div><div class="scroll"><table class="jt" id="jo"></table></div><p class="small mut" id="jexp" style="margin-top:10px"></p></div>
+    </div>
+  </div>
+
+  <div class="vblock" id="vz-shuffle">
+    <h3>Shuffle dan skew di Spark</h3>
+    <p class="small mut">Setiap lingkaran adalah satu baris, hurufnya adalah kunci. Awalnya baris tersebar di tiga executor sesuai cara file dibaca. <code>groupBy("kunci")</code> mengumpulkan semua baris berkunci sama ke partisi yang sama, sehingga sebagian baris harus berpindah lewat jaringan.</p>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="shGo">Jalankan groupBy(kunci)</button><button id="shReset">Acak ulang data</button><button class="chip" id="shSkew" aria-pressed="false">Data skew</button></div>
+    <svg id="shSvg" viewBox="0 0 600 170" width="600" height="170" style="width:100%;max-width:820px;height:auto;display:block" role="img" aria-label="Simulasi shuffle pada tiga executor"></svg>
+    <p class="small" id="shInfo" aria-live="polite" style="margin-top:10px"></p>
+  </div>
+
+  <div class="vblock" id="vz-partisi">
+    <h3>Partition pruning</h3>
+    <p class="small mut">Tabel Delta <code>penjualan</code> dipartisi per <code>tanggal</code>, jadi tiap tanggal punya folder sendiri. Filter pada kolom partisi membuat Spark melewati folder yang tidak relevan.</p>
+    <div style="max-width:440px;margin-bottom:14px"><label for="pf">Filter query</label><select id="pf"></select></div>
+    <div class="vz"><div id="pfold"></div><div><div style="font-size:30px;font-weight:700" id="pstat"></div><p class="small mut" id="pexp" style="margin-top:8px"></p></div></div>
+  </div>
+
+  <div class="vblock" id="vz-delta">
+    <h3>Delta time travel</h3>
+    <p class="small mut">Setiap operasi menulis commit JSON baru di <code>_delta_log</code>. File Parquet lama tidak langsung dihapus, hanya ditandai remove, sehingga versi lama masih bisa dibaca.</p>
+    <div class="row" id="dver" role="group" aria-label="Versi tabel" style="margin-bottom:14px"></div>
+    <div class="vz">
+      <div><pre id="dsql"></pre><div class="note">Isi tabel pada versi ini</div><div class="scroll"><table class="jt" id="dtab"></table></div></div>
+      <div><div class="note">_delta_log/<span id="dfile"></span></div><div class="files" id="dlog"></div><p class="small mut" id="dexp" style="margin-top:10px"></p></div>
+    </div>
+  </div>
+</div></div></section>
+
+<!-- LAB -->
+<section class="view" id="v-lab"><div class="band"><div class="wrap">
+  <h2>Lab SQL</h2>
+  <p class="mut">Tulis query, jalankan di browser dengan SQLite, lalu periksa jawabannya. Urutan baris tidak dinilai; jumlah kolom dan isinya harus cocok. Tekan Ctrl+Enter untuk menjalankan.</p>
+  <div id="labLoad" class="verdict" style="margin-top:16px">Memuat soal…</div>
+  <div class="lab" id="labBody" hidden style="margin-top:20px">
+    <ul class="exlist" id="exlist" aria-label="Daftar soal"></ul>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h3 id="exT" style="margin:0"></h3><span id="exTag" class="row" style="gap:12px"></span></div>
+      <p id="exQ" style="margin-top:10px"></p>
+      <div class="tabs" role="tablist" aria-label="Informasi soal"><button role="tab" aria-selected="true" data-t="data">Data contoh</button><button role="tab" aria-selected="false" data-t="expect">Hasil yang diharapkan</button><button role="tab" aria-selected="false" data-t="sol">Pembahasan dan PySpark</button></div>
+      <div id="exPane" role="tabpanel"></div>
+      <label for="ed" style="margin-top:16px">Query Anda</label>
+      <textarea id="ed" rows="9" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:10px"><button class="pri" id="run">Jalankan dan periksa</button><button id="hint">Minta petunjuk AI</button><button id="resetEd">Kembalikan query awal</button></div>
+      <p class="note" id="eng" style="margin-top:8px">Mesin SQL (Pyodide dan SQLite) diunduh saat pertama kali menjalankan query. Unduhannya cukup besar, tetapi hanya sekali.</p>
+      <div id="verdict" aria-live="polite"></div>
+      <div class="res" id="out" hidden></div>
+      <div id="aiHint" aria-live="polite"></div>
+    </div>
+  </div>
+</div></div></section>
+
+<!-- UJI -->
+<section class="view" id="v-uji"><div class="band"><div class="wrap">
+  <h2>Sertifikasi dan interview</h2>
+  <p class="mut">Latihan DP-700 dan DP-600 dengan pembahasan, simulasi berwaktu, pertanyaan interview teknis, dan studi kasus desain sistem.</p>
+  <div class="tabs" role="tablist" id="ujiTabs" style="margin-top:20px">
+    <button role="tab" aria-selected="true" data-u="ringkas">Ringkasan materi</button><button role="tab" aria-selected="false" data-u="latih">Latihan soal</button><button role="tab" aria-selected="false" data-u="sim">Simulasi ujian</button><button role="tab" aria-selected="false" data-u="iv">Interview teknis</button><button role="tab" aria-selected="false" data-u="sd">Desain sistem</button>
+  </div>
+
+  <div data-up="ringkas" role="tabpanel">
+    <div class="cols3">
+      <div><h3>DP-700: Fabric Data Engineer Associate</h3>
+        <p class="small mut">Untuk Anda yang membangun ingest, transformasi, dan orkestrasi di Fabric dengan Spark, T-SQL, dan KQL.</p>
+        <div class="dom"><span>Mengimplementasi dan mengelola solusi analitik</span><span>30–35%</span></div>
+        <div class="dom"><span>Ingest dan transformasi data</span><span>30–35%</span></div>
+        <div class="dom"><span>Memantau dan mengoptimasi solusi analitik</span><span>30–35%</span></div>
+        <p class="small" style="margin-top:12px">Topik yang sering muncul: peran workspace dan keamanan (RLS, masking), deployment pipeline dan Git, pilihan antara pipeline, Dataflow Gen2, dan notebook, MERGE dan SCD, Eventstream dan Eventhouse, OPTIMIZE dan VACUUM, Capacity Metrics.</p>
+        <a class="small" href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-700">Study guide resmi DP-700</a></div>
+      <div><h3>DP-600: Fabric Analytics Engineer Associate</h3>
+        <p class="small mut">Untuk Anda yang menyiapkan data dan semantic model untuk analitik dan Power BI.</p>
+        <div class="dom"><span>Memelihara solusi analitik: keamanan, tata kelola, siklus hidup</span></div>
+        <div class="dom"><span>Menyiapkan data: ingest, transformasi, query dengan SQL, KQL, DAX</span></div>
+        <div class="dom"><span>Mengimplementasi dan mengelola semantic model</span></div>
+        <p class="small" style="margin-top:12px">Topik yang sering muncul: star schema, Direct Lake dan fallback, DAX (CALCULATE, konteks filter), calculation group, XMLA dan Tabular Editor, incremental refresh, endorsement, sensitivity label, lineage.</p>
+        <p class="note">Bobot tiap domain berubah setiap pembaruan; lihat study guide resmi.</p>
+        <a class="small" href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-600">Study guide resmi DP-600</a></div>
+      <div><h3>Rencana belajar 6 minggu</h3>
+        <ol class="small"><li>Minggu 1 dan 2: selesaikan tahap 4 sampai 6 di <a href="#jalur">jalur belajar</a> dan semua soal lab.</li><li>Minggu 3: praktik langsung di trial Fabric: lakehouse, pipeline, notebook, warehouse, eventhouse.</li><li>Minggu 4: latihan soal per topik, catat yang salah.</li><li>Minggu 5: dua simulasi penuh, lalu ulangi topik terlemah.</li><li>Minggu 6: baca ulang study guide resmi dan cek fitur yang baru GA.</li></ol>
+        <p class="note">Ujian Microsoft memakai skala 1 sampai 1000 dengan nilai lulus 700.</p></div>
+    </div>
+  </div>
+
+  <div data-up="latih" role="tabpanel" hidden>
+    <div class="row" style="margin-bottom:16px" id="lExam" role="group" aria-label="Pilih ujian"><button class="chip" aria-pressed="true" data-e="DP-700">DP-700</button><button class="chip" aria-pressed="false" data-e="DP-600">DP-600</button><span class="mut small" id="lInfo"></span></div>
+    <div class="panel q narrow" style="margin:0" id="lQ"></div>
+  </div>
+
+  <div data-up="sim" role="tabpanel" hidden><div class="panel narrow" style="margin:0" id="simBox"></div></div>
+
+  <div data-up="iv" role="tabpanel" hidden><div class="narrow" style="margin:0">
+    <p class="mut small">Jawab dengan kata-kata sendiri sebelum membuka contoh jawaban. Tombol AI memberi umpan balik atas jawaban Anda.</p>
+    <div class="row" style="margin-bottom:10px" id="ivCat" role="group" aria-label="Kategori"></div>
+    <div id="ivList"></div>
+  </div></div>
+
+  <div data-up="sd" role="tabpanel" hidden><div class="narrow" style="margin:0">
+    <p class="mut small">Kerangka menjawab: klarifikasi kebutuhan, estimasi angka, arsitektur, detail kunci, lalu trade-off. Tulis rancangan Anda, minta review AI, lalu bandingkan dengan contoh jawaban.</p>
+    <div id="sdList"></div>
+  </div></div>
+</div></div></section>
+
+<!-- KARIER -->
+<section class="view" id="v-karier"><div class="band"><div class="wrap narrow">
+  <h2>Lowongan kerja data</h2>
+  <p class="mut">Data engineer, analyst, dan scientist di Indonesia. Saring berdasarkan tools; setiap lowongan menautkan materi persiapan yang relevan.</p>
+  <div class="filters">
+    <div><label for="jq">Cari</label><input id="jq" type="search" placeholder="posisi, kota, atau sektor"></div>
+    <div><label for="jrole">Peran</label><select id="jrole"><option value="">Semua peran</option><option>Data Engineer</option><option>Data Analyst</option><option>Data Scientist</option><option>Analytics Engineer</option></select></div>
+    <div><label for="jmode">Cara kerja</label><select id="jmode"><option value="">Semua</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div>
+  </div>
+  <div class="row" id="jtools" role="group" aria-label="Filter tools" style="margin-bottom:14px"></div>
+  <p class="note" id="jnote" aria-live="polite"></p>
+  <div id="jobs"></div>
+  <details class="panel" style="margin-top:28px" id="jAdmin"><summary style="font-weight:600;min-height:44px;display:flex;align-items:center">Pasang lowongan (khusus pemilik dan editor situs)</summary>
+    <form id="jForm" style="display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+      <div><label for="f1">Posisi</label><input id="f1" required></div><div><label for="f2">Perusahaan</label><input id="f2" required></div>
+      <div><label for="f3">Kota</label><input id="f3" required></div>
+      <div><label for="f4">Peran</label><select id="f4"><option>Data Engineer</option><option>Data Analyst</option><option>Data Scientist</option><option>Analytics Engineer</option></select></div>
+      <div><label for="f5">Cara kerja</label><select id="f5"><option>Hybrid</option><option>Remote</option><option>On-site</option></select></div>
+      <div><label for="f6">Tools, pisahkan dengan koma</label><input id="f6" placeholder="Fabric, SQL, Python"></div>
+      <div style="grid-column:1/-1"><label for="f7">Tautan lamaran</label><input id="f7" type="url" placeholder="https://" required></div>
+      <div><button class="pri" type="submit">Terbitkan lowongan</button></div>
+    </form><p class="small" id="jMsg" aria-live="polite"></p></details>
+</div></div></section>
+
+<!-- KABAR -->
+<section class="view" id="v-kabar"><div class="band"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,5vw,64px);align-items:start" id="kabarGrid">
+  <div>
+    <h2>Kabar Fabric, Databricks, dan Spark</h2>
+    <p class="mut">Edisi 1, 2 Desember 2026. Rangkuman pembaruan Oktober dan November 2026, dengan tautan ke sumber aslinya.</p>
+    <div id="news"></div>
+  </div>
+  <div class="panel">
+    <h3>Rangkuman mingguan lewat email</h3>
+    <p class="small mut">Pengiriman email belum aktif. Pendaftaran Anda dicatat, dan edisi pertama dikirim saat layanan email siap.</p>
+    <form id="nlForm" style="display:grid;gap:12px">
+      <div><label for="nlE">Email</label><input id="nlE" type="email" required autocomplete="email" placeholder="email@contoh.com"></div>
+      <fieldset style="border:0;padding:0;margin:0"><legend class="small mut" style="margin-bottom:6px">Topik</legend><div class="row" id="nlT"><button type="button" class="chip" aria-pressed="true" data-v="Fabric">Fabric</button><button type="button" class="chip" aria-pressed="true" data-v="Databricks">Databricks</button><button type="button" class="chip" aria-pressed="true" data-v="Spark">Spark</button><button type="button" class="chip" aria-pressed="false" data-v="Karier">Karier</button></div></fieldset>
+      <button class="pri" type="submit">Daftarkan email saya</button>
+    </form>
+    <p class="small" id="nlMsg" aria-live="polite" style="margin-top:10px"></p>
+  </div>
+</div></div></section>
+</main>
+
+<footer><div class="wrap row" style="justify-content:space-between">
+  <span>DataJalan, belajar data engineering dalam bahasa Indonesia.</span>
+  <span>Tidak berafiliasi dengan Microsoft, Databricks, atau Apache.</span>
+</div></footer>
+
+<script>
+{
+let EX = [];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get(k, d){try{const v = localStorage.getItem('dj.' + k); return v == null ? d : JSON.parse(v)}catch(e){return d}}, set(k, v){try{localStorage.setItem('dj.' + k, JSON.stringify(v))}catch(e){}}};
+let solved = new Set(LS.get('solved', [])), doneItems = new Set(LS.get('done', []));
+const LVL = {Mudah:1, Sedang:2, Sulit:3};
+const lvHTML = (n, label) => `<span class="lv l${n}"><i aria-hidden="true"><b></b><b></b><b></b></i>${esc(label)}</span>`;
+
+/* ---------- tema ---------- */
+function syncTheme(){
+  const t = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const b = $('#themeBtn'); b.textContent = t === 'dark' ? 'Mode terang' : 'Mode gelap'; b.setAttribute('aria-pressed', t === 'dark');
+}
+$('#themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const nx = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = nx;
+  try{ localStorage.setItem('dj.theme', nx) }catch(e){} syncTheme();
+});
+new MutationObserver(syncTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+/* ---------- menu ponsel ---------- */
+const nav = $('#nav'), mb = $('#menuBtn');
+function setMenu(open){ nav.classList.toggle('open', open); mb.setAttribute('aria-expanded', open); }
+mb.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click', e => { if(e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && nav.classList.contains('open')){ setMenu(false); mb.focus(); } });
+
+/* ---------- data ---------- */
+const KAMUS = [
+ {id:'lakehouse',t:'Lakehouse',en:'Gabungan data lake dan data warehouse',a:'Penyimpanan data berbentuk file yang murah seperti data lake, tetapi bisa di-query dengan SQL, punya transaksi, dan punya skema seperti warehouse. Di Fabric, Lakehouse menyimpan tabel Delta di OneLake.',c:'Log klik mentah (JSON) dan tabel penjualan bersih disimpan di tempat yang sama. Data scientist membacanya dengan Spark, analis dengan SQL, tanpa menyalin data.',l:{t:'panduan',id:'medallion'}},
+ {id:'medallion',t:'Arsitektur medallion',en:'Bronze, silver, gold',a:'Cara menata data berlapis. Bronze menyimpan data mentah apa adanya, silver berisi data yang sudah bersih dan unik, gold berisi tabel siap pakai untuk laporan atau model.',c:'File transaksi masuk ke bronze. Notebook membuang duplikat dan memperbaiki tipe data ke silver. Tabel omzet harian per toko dibuat di gold untuk Power BI.',l:{t:'panduan',id:'medallion'}},
+ {id:'delta',t:'Delta Lake',en:'Format tabel terbuka',a:'Format tabel di atas file Parquet yang menambahkan log transaksi (_delta_log). Dengan log itu tabel mendukung tulis atomik (ACID), MERGE, UPDATE, DELETE, evolusi skema, dan time travel. Ini format tabel standar di Fabric.',c:'Dua job menulis ke tabel yang sama. Karena ada log transaksi, pembaca tidak pernah melihat data setengah jadi.',l:{t:'visual',id:'delta'}},
+ {id:'time-travel',t:'Time travel',en:'Membaca versi lama tabel',a:'Kemampuan membaca tabel Delta seperti pada versi atau waktu tertentu di masa lalu, selama file lamanya belum dihapus oleh VACUUM.',c:'Seseorang menjalankan DELETE tanpa WHERE. Anda membaca tabel dengan VERSION AS OF versi sebelum insiden, lalu menjalankan RESTORE.',l:{t:'visual',id:'delta'}},
+ {id:'idempotent',t:'Idempoten',en:'Idempotent',a:'Proses yang memberi hasil sama walau dijalankan berkali-kali dengan input yang sama. Ini syarat utama pipeline yang aman di-retry.',c:'Job harian gagal di tengah lalu dijalankan ulang. Karena memakai MERGE dengan kunci unik, bukan append, tidak ada baris ganda.',l:{t:'lab',id:'upsert'}},
+ {id:'cdc',t:'CDC',en:'Change Data Capture',a:'Teknik menangkap perubahan (insert, update, delete) di database sumber, biasanya dari log transaksi, lalu mengirim hanya perubahannya ke target.',c:'Tabel pesanan 500 juta baris hanya berubah 200 ribu baris per hari. Dengan CDC, pipeline cukup memproses 200 ribu baris itu, termasuk baris yang dihapus.',l:{t:'panduan',id:'incremental'}},
+ {id:'scd',t:'SCD',en:'Slowly Changing Dimension',a:'Cara menyimpan perubahan atribut dimensi. Tipe 1 menimpa nilai lama. Tipe 2 menyimpan riwayat dengan baris baru dan tanggal berlaku. Tipe 3 menyimpan nilai sebelumnya di kolom terpisah.',c:'Pelanggan pindah dari Bandung ke Depok. Dengan SCD2, penjualan tahun lalu tetap tercatat di Bandung dan penjualan baru tercatat di Depok.',l:{t:'lab',id:'scd2'}},
+ {id:'watermark',t:'Watermark',en:'Penanda batas load',a:'Nilai yang menandai sampai mana data sudah dimuat, biasanya timestamp atau ID terbesar. Load berikutnya mengambil data setelah penanda itu. Di streaming, watermark juga berarti batas toleransi untuk data terlambat.',c:'Tabel kontrol mencatat last_loaded_at 30 November pukul 23.59. Load 1 Desember hanya mengambil baris dengan updated_at lebih besar dari itu.',l:{t:'lab',id:'incremental'}},
+ {id:'upsert',t:'Upsert dan MERGE',en:'Update ditambah insert',a:'Operasi yang memperbarui baris yang sudah ada dan menambah baris baru dalam satu langkah, berdasarkan kunci pencocokan.',c:'Status pesanan berubah dari BARU ke DIKIRIM. MERGE memperbarui baris lama alih-alih menambah baris kedua.',l:{t:'lab',id:'upsert'}},
+ {id:'window-function',t:'Window function',en:'Fungsi jendela',a:'Fungsi SQL yang menghitung nilai dari sekelompok baris terkait tanpa meringkasnya menjadi satu baris, misalnya ROW_NUMBER, RANK, LAG, LEAD, dan SUM OVER.',c:'Menghitung total penjualan berjalan, peringkat produk per kategori, atau selisih harga dengan hari sebelumnya.',l:{t:'lab',id:'running'}},
+ {id:'partisi',t:'Partisi',en:'Partitioning',a:'Dua makna yang sering tertukar. Pertama, potongan data yang diproses paralel oleh Spark di memori. Kedua, cara menyimpan tabel dalam folder per nilai kolom, misalnya per tanggal.',c:'Tabel dipartisi per tanggal. Query untuk satu hari hanya membaca satu folder; ini disebut partition pruning.',l:{t:'visual',id:'partisi'}},
+ {id:'shuffle',t:'Shuffle',en:'Perpindahan data antar node',a:'Perpindahan data antar executor Spark lewat jaringan supaya baris dengan kunci sama berkumpul. Dipicu oleh groupBy, join, distinct, dan repartition. Biasanya bagian paling mahal dari sebuah job.',c:'Job lambat di tahap groupBy dan Spark UI menunjukkan shuffle read 300 GB. Membuang kolom yang tidak perlu sebelum agregasi menurunkannya drastis.',l:{t:'visual',id:'shuffle'}},
+ {id:'broadcast',t:'Broadcast join',en:'Join dengan menyalin tabel kecil',a:'Spark menyalin tabel kecil ke setiap executor sehingga tabel besar tidak perlu di-shuffle. Cocok untuk dimensi berukuran puluhan MB.',c:'Fakta 2 miliar baris di-join dengan dimensi toko 120 baris. F.broadcast(dim_toko) menghilangkan shuffle besar.',l:{t:'visual',id:'shuffle'}},
+ {id:'skew',t:'Data skew',en:'Data tidak merata',a:'Kondisi saat sebagian kecil kunci punya baris jauh lebih banyak, sehingga satu task bekerja jauh lebih lama dari task lain.',c:'Hampir semua transaksi berasal dari merchant ONLINE. Satu task berjalan 40 menit, sisanya 1 menit. Solusinya AQE skew join, salting kunci, atau broadcast.',l:{t:'visual',id:'shuffle'}},
+ {id:'small-files',t:'Masalah file kecil',en:'Small file problem',a:'Terlalu banyak file berukuran kecil memperlambat pembacaan karena biaya membuka file dan membaca metadata. Umum terjadi pada append yang sering atau streaming.',c:'Tabel streaming punya 80 ribu file berukuran 50 KB. OPTIMIZE merapatkannya menjadi ratusan file besar.',l:{t:'panduan',id:'cu'}},
+ {id:'vorder',t:'V-Order',en:'Optimasi tulis Parquet di Fabric',a:'Pengurutan dan kompresi khusus saat menulis Parquet agar dibaca sangat cepat oleh mesin Fabric, terutama Power BI Direct Lake. Biaya tulisnya bertambah.',c:'Tabel gold yang dibaca ratusan pengguna laporan ditulis dengan V-Order; tabel bronze yang hanya ditulis tidak perlu.',l:{t:'panduan',id:'cu'}},
+ {id:'onelake',t:'OneLake',en:'Data lake tunggal di Fabric',a:'Satu data lake logis untuk seluruh tenant Fabric, dibangun di atas ADLS Gen2. Semua lakehouse, warehouse, dan item lain menyimpan datanya di sini dalam format terbuka.',c:'Warehouse dan Lakehouse milik tim berbeda bisa saling membaca tabel tanpa ekspor dan impor.',l:{t:'panduan',id:'medallion'}},
+ {id:'shortcut',t:'Shortcut',en:'Tautan data di OneLake',a:'Penunjuk ke data di lokasi lain (lakehouse lain, ADLS, S3, dan sebagainya) yang tampil seperti folder atau tabel lokal, tanpa menyalin data.',c:'File dari vendor ada di bucket S3. Shortcut membuat notebook Fabric bisa membacanya langsung.',l:{t:'panduan',id:'medallion'}},
+ {id:'direct-lake',t:'Direct Lake',en:'Mode semantic model',a:'Mode Power BI yang membaca tabel Delta langsung dari OneLake ke memori, tanpa refresh import dan tanpa query ke sumber seperti DirectQuery. Dalam kondisi tertentu model bisa fallback ke DirectQuery.',c:'Model penjualan 1 miliar baris tidak perlu refresh import selama 2 jam lagi; data tampil begitu tabel gold diperbarui.',l:{t:'uji',id:'latih'}},
+ {id:'cu',t:'Capacity Unit (CU)',en:'Satuan daya komputasi Fabric',a:'Satuan kapasitas yang dipakai bersama oleh semua item di Fabric. F64 berarti 64 CU. Pemakaian diratakan (smoothing) dan bisa dibatasi (throttling) bila berlebihan.',c:'Refresh dataflow pukul 08.00 bertabrakan dengan jam sibuk laporan sehingga laporan terasa lambat. Jadwalnya dipindah ke pukul 05.00.',l:{t:'panduan',id:'cu'}},
+ {id:'backfill',t:'Backfill',en:'Mengisi data masa lalu',a:'Menjalankan pipeline untuk rentang waktu lampau, misalnya setelah memperbaiki bug atau menambah kolom baru. Pipeline yang idempoten membuat backfill aman.',c:'Logika diskon salah sejak 1 Oktober. Setelah diperbaiki, pipeline dijalankan per tanggal dari 1 Oktober sampai hari ini.',l:{t:'kamus',id:'idempotent'}},
+ {id:'schema-evolution',t:'Evolusi skema',en:'Schema evolution',a:'Kemampuan tabel menerima perubahan struktur, misalnya kolom baru, tanpa membuat ulang tabel. Di Delta diaktifkan dengan opsi mergeSchema.',c:'Sumber menambah kolom kode_promo. Dengan mergeSchema kolom itu ikut masuk; baris lama berisi NULL.',l:{t:'visual',id:'delta'}},
+ {id:'surrogate-key',t:'Surrogate key',en:'Kunci pengganti',a:'Kunci buatan, biasanya angka berurutan, di tabel dimensi yang terpisah dari kunci bisnis sumber. Wajib di SCD2 karena satu pelanggan bisa punya banyak versi baris.',c:'customer_id 102 punya tiga baris riwayat dengan sk berbeda; tabel fakta menunjuk ke sk yang berlaku saat transaksi terjadi.',l:{t:'lab',id:'scd2'}},
+ {id:'star-schema',t:'Star schema',en:'Skema bintang',a:'Model data dengan satu tabel fakta (angka atau peristiwa) di tengah dan tabel dimensi (siapa, apa, kapan, di mana) di sekelilingnya. Bentuk yang paling cocok untuk Power BI.',c:'fakta_penjualan terhubung ke dim_tanggal, dim_toko, dim_produk, dan dim_pelanggan.',l:{t:'uji',id:'latih'}},
+ {id:'lazy',t:'Lazy evaluation',en:'Eksekusi tertunda',a:'Spark tidak langsung menjalankan transformasi seperti filter, select, atau join. Spark menyusun rencana dan baru mengeksekusinya saat ada aksi seperti count, write, atau display.',c:'Notebook terlihat cepat sampai baris write, karena di situlah seluruh transformasi benar-benar dijalankan.',l:{t:'visual',id:'shuffle'}},
+ {id:'orkestrasi',t:'Orkestrasi',en:'Orchestration',a:'Pengaturan urutan, jadwal, ketergantungan, retry, dan notifikasi antar langkah pipeline. Di Fabric memakai Data pipeline; di luar Fabric misalnya Airflow.',c:'Notebook silver hanya jalan setelah semua copy activity bronze sukses; bila gagal, pipeline mengirim notifikasi ke Teams.',l:{t:'panduan',id:'incremental'}}
+];
+const ROAD = [
+ {t:'Fondasi SQL',lv:1,d:'JOIN, agregasi, CTE, dan window function, alat yang paling sering dipakai data engineer.',it:[['lab','running'],['lab','lag'],['lab','topn'],['lab','dedup'],['visual','join'],['kamus','window-function']]},
+ {t:'Pemodelan data',lv:1,d:'Star schema, tabel fakta dan dimensi, surrogate key, dan cara menyimpan riwayat dengan SCD.',it:[['kamus','star-schema'],['kamus','surrogate-key'],['kamus','scd'],['lab','scd2'],['lab','streak']]},
+ {t:'Python dan Spark',lv:2,d:'DataFrame, lazy evaluation, partisi, shuffle, broadcast, dan cara mengenali data skew.',it:[['kamus','lazy'],['visual','shuffle'],['visual','partisi'],['kamus','broadcast'],['kamus','skew']]},
+ {t:'Pipeline dan orkestrasi',lv:2,d:'Incremental load, watermark, CDC, MERGE, dan pipeline yang aman dijalankan ulang.',it:[['lab','incremental'],['lab','upsert'],['kamus','idempotent'],['kamus','cdc'],['kamus','orkestrasi'],['panduan','incremental']]},
+ {t:'Lakehouse dan Delta',lv:3,d:'Arsitektur medallion, Delta Lake, time travel, OPTIMIZE, VACUUM, dan evolusi skema.',it:[['kamus','lakehouse'],['kamus','medallion'],['visual','delta'],['kamus','small-files'],['panduan','medallion']]},
+ {t:'Fabric di produksi',lv:3,d:'OneLake, shortcut, Direct Lake, kapasitas CU, keamanan, migrasi, dan sertifikasi.',it:[['kamus','onelake'],['kamus','shortcut'],['kamus','direct-lake'],['panduan','cu'],['panduan','migrasi'],['uji','latih']]}
+];
+const LVNAME = {1:'Dasar',2:'Menengah',3:'Lanjut'};
+const PNAME = {medallion:'Studi kasus medallion',incremental:'Incremental load dan MERGE',cu:'Menghemat CU',migrasi:'Migrasi ke Fabric'};
+const VNAME = {join:'Jenis join',shuffle:'Shuffle dan skew',partisi:'Partition pruning',delta:'Delta time travel'};
+const KIND = {lab:'Soal lab',kamus:'Istilah',visual:'Visual',panduan:'Panduan',uji:'Latihan'};
+function itemName(k, id){ if(k==='lab') return (EX.find(e=>e.id===id)||{}).judul || 'Soal ' + id; if(k==='kamus') return (KAMUS.find(x=>x.id===id)||{}).t; if(k==='visual') return VNAME[id]; if(k==='panduan') return PNAME[id]; return 'Soal DP-700 dan DP-600'; }
+
+const Q = [
+ {e:'DP-700',q:'Anda perlu menyalin 2 TB data dari Azure SQL Database ke Lakehouse setiap malam tanpa transformasi, dengan cara low-code dan throughput tinggi. Apa yang dipakai?',o:['Copy activity di Data pipeline','Dataflow Gen2','Notebook PySpark','Eventstream'],a:0,x:'Copy activity dirancang untuk memindahkan data dalam jumlah besar tanpa transformasi. Dataflow Gen2 cocok untuk transformasi Power Query, sedangkan Eventstream untuk data streaming.'},
+ {e:'DP-700',q:'Tabel Delta di Lakehouse berisi puluhan ribu file kecil sehingga query lambat. Perintah apa yang merapatkannya?',o:['VACUUM','OPTIMIZE','REFRESH TABLE','ANALYZE TABLE'],a:1,x:'OPTIMIZE menggabungkan file kecil menjadi file besar. VACUUM justru menghapus file lama yang tidak lagi dirujuk, bukan merapatkan.'},
+ {e:'DP-700',q:'Apa efek menjalankan VACUUM dengan retensi 7 hari pada tabel Delta?',o:['Menghapus baris yang lebih tua dari 7 hari','Menghapus file data yang tidak dirujuk versi terkini dan lebih tua dari 7 hari, sehingga time travel ke versi sebelum itu tidak bisa lagi','Merapatkan file kecil','Membuat snapshot cadangan'],a:1,x:'VACUUM membersihkan file fisik yang sudah ditandai remove. Baris data aktif tidak terhapus, tetapi time travel ke versi yang filenya sudah dibersihkan tidak lagi mungkin.'},
+ {e:'DP-700',q:'Telemetri IoT harus ditangkap dan dianalisis hampir real-time dengan bahasa query untuk time series. Ke mana data sebaiknya disimpan?',o:['Warehouse','Eventhouse (KQL database)','Folder Files di Lakehouse','SQL database'],a:1,x:'Eventhouse atau KQL database dioptimalkan untuk ingest streaming dan analisis log atau time series dengan KQL. Eventstream biasanya menjadi jalur masuknya.'},
+ {e:'DP-700',q:'Seorang analis menjalankan UPDATE lewat SQL analytics endpoint sebuah Lakehouse. Apa yang terjadi?',o:['Berhasil, perubahan ditulis ke tabel Delta','Gagal, karena SQL analytics endpoint hanya untuk membaca; ubah data lewat Spark atau gunakan Warehouse','Berhasil, tetapi hanya untuk tabel yang dipartisi','Berhasil setelah V-Order diaktifkan'],a:1,x:'SQL analytics endpoint Lakehouse bersifat read-only untuk tabel. DML T-SQL dilakukan di Warehouse; di Lakehouse, data diubah dengan Spark.'},
+ {e:'DP-700',q:'Data sudah ada di ADLS Gen2 milik tim lain. Anda ingin membacanya dari Lakehouse tanpa menyalin data. Fitur apa?',o:['Mirroring','OneLake shortcut','Copy job','Dataflow Gen2'],a:1,x:'Shortcut membuat penunjuk ke data eksternal sehingga tampil seperti folder atau tabel lokal tanpa duplikasi.'},
+ {e:'DP-700',q:'Anda ingin replikasi hampir real-time dari Azure SQL Database ke OneLake dengan usaha ETL minimal. Fitur apa?',o:['Mirroring','Shortcut','Notebook terjadwal tiap menit','Deployment pipeline'],a:0,x:'Mirroring mereplikasi tabel sumber terus-menerus ke OneLake dalam format Delta. Shortcut tidak berlaku untuk database operasional seperti Azure SQL.'},
+ {e:'DP-700',q:'Dari satu notebook induk, Anda ingin menjalankan beberapa notebook secara paralel dengan dependensi antarnotebook, tanpa membuat pipeline. Apa yang dipakai?',o:['notebookutils.notebook.runMultiple','%run untuk setiap notebook','spark.sql("EXECUTE ...")','Dataflow Gen2'],a:0,x:'runMultiple menerima daftar atau DAG notebook dan menjalankannya bersamaan dengan memperhatikan dependensi. %run menjalankan notebook lain secara berurutan di sesi yang sama.'},
+ {e:'DP-700',q:'Pengguna di Warehouse hanya boleh melihat baris penjualan untuk region mereka. Apa yang diterapkan?',o:['Dynamic data masking','Row-level security (fungsi predikat dan security policy)','Object-level security','Peran Viewer di workspace'],a:1,x:'RLS membatasi baris berdasarkan identitas pengguna. Masking hanya menyamarkan nilai kolom; OLS menyembunyikan tabel atau kolom.'},
+ {e:'DP-700',q:'Peran workspace minimal apa yang membuat seseorang bisa membuat dan mengedit item, tetapi tidak bisa mengelola anggota workspace?',o:['Viewer','Contributor','Member','Admin'],a:1,x:'Contributor dapat membuat, mengedit, dan menghapus konten. Member menambah kemampuan berbagi dan menambah anggota; Admin mengelola semuanya.'},
+ {e:'DP-700',q:'Kapasitas sering mengalami throttling. Alat apa untuk melihat item mana yang paling banyak memakai CU?',o:['Monitoring hub','Microsoft Fabric Capacity Metrics app','Lineage view','Admin portal, Tenant settings'],a:1,x:'Capacity Metrics app menampilkan konsumsi CU per item dan operasi, termasuk utilisasi, overage, dan throttling. Monitoring hub berfokus pada status eksekusi.'},
+ {e:'DP-700',q:'Anda mempromosikan item dari dev ke test lalu ke prod dan perlu mengganti koneksi sumber data per tahap. Fitur apa?',o:['Deployment pipelines dengan deployment rules','Git integration saja','Shortcut','Domain'],a:0,x:'Deployment pipelines memindahkan konten antartahap, dan deployment rules atau variabel mengganti parameter seperti sumber data per tahap. Git integration mengelola versi kode.'},
+ {e:'DP-700',q:'Di PySpark, tabel fakta 3 miliar baris di-join dengan dimensi toko berukuran 5 MB. Cara paling efisien?',o:['Repartition kedua tabel ke 2000 partisi','Broadcast tabel dimensi','Konversi ke pandas lebih dulu','Urutkan kedua tabel sebelum join'],a:1,x:'Broadcast menyalin dimensi kecil ke semua executor sehingga tabel fakta tidak perlu di-shuffle.'},
+ {e:'DP-700',q:'Anda perlu menerapkan SCD Type 2 pada tabel dimensi Delta. Perintah intinya?',o:['INSERT OVERWRITE','MERGE INTO','CREATE OR REPLACE TABLE','COPY INTO'],a:1,x:'MERGE INTO bisa menutup baris lama (update) sekaligus menyisipkan versi baru dalam satu transaksi atomik.'},
+ {e:'DP-700',q:'Satu task Spark berjalan jauh lebih lama dari task lain di tahap join. Penyebab yang paling mungkin?',o:['Driver kekurangan memori','Data skew pada kunci join','V-Order tidak aktif','Terlalu sedikit kolom'],a:1,x:'Distribusi kunci yang tidak merata membuat satu partisi jauh lebih besar. Atasi dengan AQE skew join, salting, atau broadcast.'},
+ {e:'DP-600',q:'Mode storage semantic model apa yang membaca tabel Delta langsung dari OneLake tanpa refresh import?',o:['Import','DirectQuery','Direct Lake','Dual'],a:2,x:'Direct Lake memuat kolom dari file Delta di OneLake ke memori sesuai kebutuhan, menggabungkan kecepatan Import dengan kesegaran data yang mendekati DirectQuery.'},
+ {e:'DP-600',q:'Model Direct Lake lewat SQL analytics endpoint tiba-tiba lambat. Ternyata salah satu tabelnya adalah view SQL. Apa penyebabnya?',o:['View memicu fallback ke DirectQuery','View mematikan V-Order','View memaksa refresh import penuh','View tidak berpengaruh'],a:0,x:'Direct Lake hanya membaca tabel Delta. Query terhadap view membuat model fallback ke DirectQuery yang lebih lambat.'},
+ {e:'DP-600',q:'Optimasi tulis Parquet apa di Fabric yang mempercepat pembacaan oleh mesin VertiPaq dan Direct Lake?',o:['Z-Order','V-Order','Bloom filter','Liquid clustering'],a:1,x:'V-Order mengurutkan dan mengompresi data Parquet agar optimal dibaca mesin Fabric, khususnya Power BI.'},
+ {e:'DP-600',q:'Sebuah measure harus menghitung total penjualan dengan mengabaikan filter dari tabel Produk. Ekspresi DAX yang tepat?',o:['SUMX(Produk, [Penjualan])','CALCULATE([Penjualan], REMOVEFILTERS(Produk))','FILTER(Produk, [Penjualan] > 0)','ALLSELECTED([Penjualan])'],a:1,x:'CALCULATE mengubah konteks filter; REMOVEFILTERS(Produk) membuang semua filter dari tabel Produk.'},
+ {e:'DP-600',q:'Anda punya 30 measure dan masing-masing butuh varian YTD, QTD, dan MTD. Cara paling rapi?',o:['Buat 90 measure baru','Calculation group','Kolom terhitung','Field parameter'],a:1,x:'Calculation group menerapkan logika waktu yang sama ke measure apa pun, sehingga measure tidak perlu digandakan.'},
+ {e:'DP-600',q:'Anda ingin mengedit semantic model dengan Tabular Editor. Setelan apa yang diperlukan?',o:['XMLA endpoint read-write diaktifkan di kapasitas','Git integration','Large semantic model storage format dimatikan','Mode Direct Lake'],a:0,x:'Alat eksternal seperti Tabular Editor menulis ke model melalui XMLA endpoint, sehingga mode read-write harus aktif.'},
+ {e:'DP-600',q:'Untuk incremental refresh pada model Import, parameter Power Query apa yang wajib dibuat?',o:['StartDate dan EndDate','RangeStart dan RangeEnd','Watermark dan Offset','FromDate dan ToDate'],a:1,x:'Incremental refresh memerlukan parameter bertipe datetime bernama persis RangeStart dan RangeEnd untuk memfilter data.'},
+ {e:'DP-600',q:'Organisasi ingin menandai semantic model sebagai sumber resmi yang sudah ditinjau. Tingkat endorsement apa?',o:['Promoted','Certified','Featured','Master'],a:1,x:'Certified menandakan item telah ditinjau sesuai standar organisasi dan hanya bisa diberikan oleh pengguna yang berwenang. Promoted bisa diberikan oleh pemilik item sendiri.'},
+ {e:'DP-600',q:'Sebelum mengubah kolom di tabel Lakehouse, Anda ingin tahu laporan apa saja yang terdampak. Fitur apa?',o:['Lineage view dan impact analysis','Deployment pipeline','Capacity Metrics app','Monitoring hub'],a:0,x:'Lineage view dan impact analysis menunjukkan item hilir yang bergantung pada item tersebut.'},
+ {e:'DP-600',q:'Di Warehouse, pola standar untuk membuat tabel baru dari hasil query adalah',o:['SELECT INTO','CREATE TABLE AS SELECT (CTAS)','INSERT OVERWRITE','COPY INTO'],a:1,x:'CTAS membuat tabel dan mengisinya dari query dalam satu perintah. Fabric Warehouse juga mendukung SELECT INTO, tetapi CTAS adalah pola standarnya.'},
+ {e:'DP-600',q:'Relasi yang direkomendasikan antara tabel dimensi dan fakta di star schema adalah',o:['Many-to-many, filter dua arah','One-to-many dari dimensi ke fakta, filter satu arah','One-to-one','Tanpa relasi, pakai LOOKUPVALUE'],a:1,x:'Relasi one-to-many satu arah membuat filter mengalir dari dimensi ke fakta dengan jelas dan efisien. Filter dua arah sering menimbulkan ambiguitas.'},
+ {e:'DP-600',q:'Label apa yang menjaga klasifikasi data, misalnya Rahasia, tetap melekat saat laporan diekspor ke Excel atau PDF?',o:['Endorsement','Sensitivity label Microsoft Purview','Peran workspace','Tag domain'],a:1,x:'Sensitivity label ikut terbawa ke file yang diekspor dan dapat menerapkan perlindungan seperti enkripsi.'}
+];
+
+const IV = [
+ {c:'Konsep',q:'Apa beda ETL dan ELT, dan kapan memilih masing-masing?',a:'ETL mentransformasi data sebelum dimuat ke target; ELT memuat data mentah dulu lalu mentransformasinya di platform tujuan. ELT umum di lakehouse dan cloud warehouse karena komputasinya mudah diskalakan dan data mentah tersimpan untuk diproses ulang. ETL masih masuk akal bila data harus disaring sebelum masuk, misalnya data pribadi yang tidak boleh disimpan, atau bila target punya komputasi terbatas.'},
+ {c:'Konsep',q:'Apa arti pipeline idempoten dan bagaimana Anda memastikannya?',a:'Pipeline idempoten memberi hasil sama walau dijalankan ulang dengan input yang sama. Caranya: MERGE berdasarkan kunci unik alih-alih append, overwrite hanya partisi yang sedang diproses, simpan watermark setelah load sukses, dan hindari nilai yang bergantung pada waktu eksekusi seperti current_timestamp sebagai kunci. Ujinya dengan menjalankan job dua kali lalu membandingkan hasilnya.'},
+ {c:'Konsep',q:'Jelaskan SCD tipe 1, 2, dan 3 beserta contohnya.',a:'Tipe 1 menimpa nilai lama tanpa riwayat, cocok untuk memperbaiki salah ketik. Tipe 2 menambah baris baru dengan valid_from, valid_to, dan is_current sehingga riwayat lengkap tersimpan, cocok untuk alamat pelanggan atau wilayah sales. Tipe 3 menyimpan nilai sebelumnya di kolom tambahan seperti kota_sebelumnya, jadi riwayatnya hanya satu tingkat. Dalam praktik, tipe 1 dan 2 paling sering dipakai dan kadang dicampur per kolom.'},
+ {c:'Konsep',q:'Star schema atau snowflake schema: kapan memakai yang mana?',a:'Star schema menyimpan dimensi dalam tabel datar (denormalisasi), sehingga query lebih sederhana dan cepat; ideal untuk Power BI. Snowflake menormalisasi dimensi menjadi beberapa tabel (produk, subkategori, kategori), menghemat ruang dan menjaga konsistensi, tetapi menambah join. Untuk lapisan analitik, star schema hampir selalu lebih baik; normalisasi cukup di lapisan silver.'},
+ {c:'Spark',q:'Apa beda repartition dan coalesce?',a:'repartition(n) melakukan shuffle penuh dan bisa menambah atau mengurangi jumlah partisi dengan distribusi merata, juga berdasarkan kolom. coalesce(n) hanya mengurangi partisi dengan menggabungkan partisi yang ada tanpa shuffle penuh, jadi lebih murah tetapi bisa tidak merata. Pakai coalesce sebelum menulis untuk mengurangi jumlah file, dan repartition saat perlu distribusi ulang berdasarkan kunci.'},
+ {c:'Spark',q:'Apa penyebab data skew dan bagaimana mengatasinya?',a:'Skew terjadi saat sebagian kecil kunci punya baris jauh lebih banyak, misalnya NULL atau satu pelanggan besar, sehingga satu task jauh lebih lama. Tanda-tandanya terlihat di Spark UI: durasi atau ukuran input task yang timpang. Solusinya: aktifkan AQE skew join, broadcast sisi yang kecil, tangani kunci NULL terpisah, atau salting (tambahkan angka acak ke kunci panas lalu agregasi dua tahap).'},
+ {c:'Spark',q:'Apa itu small file problem dan bagaimana mencegahnya?',a:'Banyak file kecil memperlambat pembacaan karena biaya membuka file dan membaca metadata. Penyebabnya append yang sering, streaming, atau terlalu banyak partisi saat menulis. Pencegahannya: optimize write atau coalesce sebelum menulis, OPTIMIZE terjadwal, hindari partisi berdasarkan kolom berkardinalitas tinggi, dan untuk streaming pakai interval trigger yang wajar.'},
+ {c:'Spark',q:'Kapan tabel Delta perlu dipartisi, dan kapan tidak?',a:'Partisi berguna bila tabel besar (ratusan GB ke atas), query hampir selalu memfilter kolom itu, dan tiap partisi masih berukuran sekitar 1 GB atau lebih. Jangan partisi tabel kecil atau kolom berkardinalitas tinggi seperti customer_id, karena hasilnya ribuan folder kecil. Alternatifnya Z-order atau liquid clustering, tergantung platform.'},
+ {c:'Pipeline',q:'Bagaimana mendesain incremental load jika tabel sumber tidak punya kolom updated_at?',a:'Pilihannya: CDC berbasis log transaksi (change tracking atau CDC SQL Server, atau Mirroring di Fabric) yang juga menangkap delete; membandingkan hash seluruh kolom antara sumber dan target; full load dengan overwrite yang idempoten bila tabelnya kecil; atau meminta tim sumber menambah kolom audit. Saya tidak akan menebak dari tanggal transaksi, karena update yang tidak mengubah tanggal akan terlewat.'},
+ {c:'Pipeline',q:'Bagaimana menangani data yang datang terlambat?',a:'Untuk fakta, proses ulang jendela beberapa hari terakhir dengan MERGE, bukan hanya hari ini. Untuk dimensi yang belum ada saat fakta tiba, buat baris dimensi sementara (inferred member) lalu lengkapi saat data dimensinya datang. Di streaming, tetapkan watermark yang menentukan berapa lama state menunggu data terlambat. Pantau persentase data terlambat agar ukuran jendela tetap realistis.'},
+ {c:'Pipeline',q:'Bagaimana Anda menjamin kualitas data di pipeline?',a:'Saya memasang pemeriksaan di tiap lapisan: skema dan tipe data saat ingest; keunikan kunci, not null, rentang nilai, dan integritas referensial di silver; rekonsiliasi jumlah baris dan total ke sumber. Baris yang gagal dipindah ke tabel karantina, bukan dibuang diam-diam. Hasil pemeriksaan dicatat sebagai metrik dengan alert, dan aturan yang penting disepakati dengan pemilik data.'},
+ {c:'Fabric',q:'Lakehouse atau Warehouse di Fabric: kapan memilih masing-masing?',a:'Lakehouse cocok untuk tim yang memakai Spark atau Python, data semi-terstruktur, dan transformasi berat; tabelnya bisa dibaca T-SQL lewat SQL analytics endpoint yang read-only. Warehouse cocok untuk tim yang ingin bekerja penuh dengan T-SQL, termasuk DML, transaksi multitabel, dan stored procedure. Keduanya menyimpan Delta di OneLake, jadi banyak arsitektur memakai Lakehouse untuk bronze dan silver, lalu Warehouse atau Lakehouse untuk gold.'}
+];
+
+const SD = [
+ {t:'Pipeline untuk 1 miliar transaksi per hari',s:'Sebuah dompet digital mencatat sekitar 1 miliar transaksi per hari. Tim finance butuh laporan rekonsiliasi harian yang akurat; tim risiko butuh agregat per merchant dengan jeda di bawah 5 menit.',
+  a:[['Klarifikasi','Sumber data (Kafka atau database), format, ukuran rata-rata event, puncak harian, kebutuhan latensi tiap konsumen, retensi, dan aturan koreksi transaksi seperti refund dan reversal.'],
+     ['Estimasi','1 miliar dibagi 86.400 detik, sekitar 11.600 event per detik rata-rata; puncak 3 sampai 5 kali lipat, sekitar 35 ribu sampai 60 ribu per detik. Dengan sekitar 500 byte per event, data mentah sekitar 500 GB per hari, kira-kira 100 sampai 150 GB per hari setelah Parquet terkompresi, atau sekitar 50 TB per tahun.'],
+     ['Arsitektur','Aplikasi mengirim ke Kafka atau Event Hubs yang dipartisi per merchant_id, lalu bercabang dua. Jalur cepat: streaming (Spark Structured Streaming, atau Eventstream ke Eventhouse) menghitung agregat per merchant per menit untuk tim risiko. Jalur batch: streaming append ke bronze Delta, lalu job per jam dan harian membuat silver (dedup per transaction_id, MERGE untuk status) dan gold rekonsiliasi.'],
+     ['Detail kunci','Idempotensi lewat transaction_id dan MERGE. Bronze dipartisi per tanggal; silver di-cluster per merchant. Data terlambat ditangani dengan memproses ulang jendela 3 hari. Rekonsiliasi harian membandingkan jumlah dan nominal dengan ledger sumber. OPTIMIZE terjadwal untuk file kecil hasil streaming. Yang dipantau: lag consumer, jumlah event per menit, dan persentase baris karantina.'],
+     ['Trade-off','Dua jalur lebih rumit, tetapi memisahkan kebutuhan akurasi dan kecepatan; alternatifnya satu jalur streaming ke Delta yang dibaca keduanya. Merchant besar memicu skew, jadi pakai salting atau agregasi dua tahap. Exactly-once dari ujung ke ujung mahal; at-least-once ditambah dedup biasanya cukup.']]},
+ {t:'CDC dari 40 database OLTP ke lakehouse',s:'Perusahaan ritel punya 40 database SQL Server cabang dengan skema sama. Mereka ingin satu lakehouse terpusat yang diperbarui tiap 15 menit, termasuk baris yang dihapus.',
+  a:[['Klarifikasi','Volume perubahan per jam, jumlah tabel, apakah CDC atau change tracking boleh diaktifkan di sumber, koneksi jaringan ke cabang, dan apakah perlu riwayat (SCD) atau cukup kondisi terkini.'],
+     ['Estimasi','Misalnya 40 database kali 30 tabel, jadi 1.200 aliran tabel. Jika rata-rata 50 ribu perubahan per database per jam, totalnya 2 juta perubahan per jam: kecil untuk Spark, tetapi banyak dari sisi orkestrasi.'],
+     ['Arsitektur','CDC diaktifkan di sumber. Pilihan pertama: Mirroring atau Copy job bila sumbernya didukung. Pilihan kedua: pipeline berbasis metadata, yaitu tabel kontrol berisi daftar database, tabel, dan LSN terakhir, yang menjalankan ForEach paralel untuk menyalin perubahan ke bronze, lalu satu notebook generik melakukan MERGE ke silver dengan kunci (branch_id, pk).'],
+     ['Detail kunci','branch_id masuk ke kunci agar ID antarcabang tidak bentrok. Delete diterapkan dengan whenMatchedDelete atau soft delete (is_deleted). LSN atau versi terakhir per tabel disimpan dan diperbarui hanya bila MERGE sukses. Perubahan skema dideteksi otomatis dan memicu alert.'],
+     ['Trade-off','Pendekatan berbasis metadata mengganti 1.200 pipeline dengan satu kerangka, tetapi debugging jadi lebih abstrak. Interval 15 menit untuk 1.200 tabel butuh batas paralelisme agar sumber tidak terbebani. Soft delete memudahkan audit; hard delete menjaga tabel tetap ramping.']]},
+ {t:'Dashboard penjualan real-time untuk flash sale',s:'Sebuah marketplace mengadakan flash sale 2 jam dengan lonjakan sekitar 50 kali trafik normal. Direksi ingin dashboard omzet, produk teratas, dan stok kritis dengan jeda di bawah 10 detik.',
+  a:[['Klarifikasi','Definisi omzet (dibayar atau dipesan), apakah refund dihitung, sumber data stok, jumlah penonton dashboard, dan apa yang terjadi bila jeda melebihi target.'],
+     ['Estimasi','Normalnya 500 pesanan per detik, puncaknya sekitar 25 ribu per detik selama beberapa menit. Dengan event sekitar 1 KB, puncaknya sekitar 25 MB per detik. Dashboard hanya butuh agregat, bukan baris mentah.'],
+     ['Arsitektur','Layanan pesanan mengirim event ke stream, lalu mesin real-time (Eventstream ke Eventhouse dengan KQL materialized view, atau Spark streaming ke tabel agregat) mengisi dashboard real-time. Baris mentah tetap diteruskan ke bronze untuk laporan resmi keesokan harinya.'],
+     ['Detail kunci','Pra-agregasi per 5 detik per produk mengurangi beban query dashboard. Uji beban sebelum acara dengan data sintetis dua kali perkiraan puncak. Kapasitas dinaikkan sementara selama acara. Angka di dashboard diberi label sementara dan direkonsiliasi dengan hasil batch.'],
+     ['Trade-off','Angka real-time bisa berbeda tipis dari laporan final karena pembatalan dan event terlambat. Menaikkan kapasitas hanya selama acara lebih murah daripada memesan kapasitas puncak secara permanen.']]}
+];
+
+const JOBS = [
+ {p:'Senior Data Engineer',co:'E-commerce skala nasional',k:'Jakarta Selatan',r:'Data Engineer',m:'Hybrid',lv:'Senior',t:['Databricks','Spark','Airflow','Kafka','SQL']},
+ {p:'Data Engineer (Microsoft Fabric)',co:'Grup ritel modern',k:'Tangerang',r:'Data Engineer',m:'Hybrid',lv:'Menengah',t:['Fabric','SQL','Python','Power BI']},
+ {p:'Analytics Engineer',co:'Fintech pembayaran',k:'Jakarta Pusat',r:'Analytics Engineer',m:'Remote',lv:'Menengah',t:['dbt','Snowflake','SQL','Airflow']},
+ {p:'Junior Data Engineer',co:'Perusahaan logistik',k:'Surabaya',r:'Data Engineer',m:'On-site',lv:'Junior',t:['SQL','Python','Fabric']},
+ {p:'Data Analyst',co:'Bank digital',k:'Jakarta Selatan',r:'Data Analyst',m:'Hybrid',lv:'Menengah',t:['SQL','Power BI','Python']},
+ {p:'Data Scientist, risiko kredit',co:'Multifinance',k:'Jakarta Barat',r:'Data Scientist',m:'Hybrid',lv:'Senior',t:['Python','Spark','Databricks']},
+ {p:'Lead Data Platform Engineer',co:'Perusahaan telekomunikasi',k:'Bandung',r:'Data Engineer',m:'Hybrid',lv:'Lead',t:['Spark','Kafka','BigQuery','Airflow']},
+ {p:'BI and Data Engineer',co:'Manufaktur FMCG',k:'Bekasi',r:'Data Engineer',m:'On-site',lv:'Menengah',t:['Fabric','Power BI','SQL']},
+ {p:'Data Analyst, growth',co:'Startup edtech',k:'Yogyakarta',r:'Data Analyst',m:'Remote',lv:'Junior',t:['BigQuery','SQL','Python']},
+ {p:'Data Engineer, streaming',co:'Platform ride-hailing',k:'Jakarta Selatan',r:'Data Engineer',m:'Hybrid',lv:'Senior',t:['Kafka','Spark','Databricks','Python']}
+];
+const TOOLS = ['Fabric','Databricks','Snowflake','BigQuery','Spark','Kafka','Airflow','dbt','Power BI','Python','SQL'];
+const PREP = {Fabric:['#uji','Persiapan DP-700'],Databricks:['#visual','Visual shuffle dan skew'],Spark:['#visual','Visual shuffle dan skew'],SQL:['#lab','Latihan di Lab SQL'],'Power BI':['#uji','Persiapan DP-600'],Kafka:['#uji','Studi kasus desain sistem'],Airflow:['#panduan','Resep incremental load'],dbt:['#lab','Latihan SCD dan MERGE'],Snowflake:['#lab','Latihan di Lab SQL'],BigQuery:['#lab','Latihan di Lab SQL'],Python:['#panduan','Studi kasus medallion']};
+
+const NEWS = [
+ {d:'12 Nov 2026',s:'Databricks',h:'Databricks berencana berinvestasi sekitar US$3 miliar di Eropa dan Timur Tengah',b:'Rencana tiga tahun ini disebut sebagai investasi regional terbesar perusahaan di luar Amerika Utara.',u:'https://www.hpcwire.com/bigdatawire/this-just-in/databricks-plans-3b-investment-in-europe-and-the-middle-east/'},
+ {d:'11 Nov 2026',s:'Databricks',h:'Databricks Pages kini generally available',b:'Untuk workspace dengan compliance security profile, Pages aktif secara default mulai Desember 2026.',u:'https://releasebot.io/updates/categories/data-and-ml-platforms'},
+ {d:'Des 2026',s:'Databricks',h:'Perubahan Databricks yang dijadwalkan bulan ini',b:'Files API 3.0 untuk volume Unity Catalog menuju GA. Di workspace dengan compliance profile, jobs compute baru dari UI akan memakai Auto access mode sebagai default, jadi periksa pipeline yang bergantung pada mode akses tertentu.',u:'https://docs.databricks.com/gcp/pt/release-notes/whats-coming'},
+ {d:'21 dan 23 Okt 2026',s:'Databricks',h:'Caching DataFrame di serverless masuk Public Preview; system table Lakeflow pipelines GA',b:'Caching DataFrame di serverless compute kini bisa dicoba, dan admin bisa mematikannya. System table Lakeflow pipelines yang sudah GA memudahkan pemantauan biaya dan status pipeline dengan SQL.',u:'https://docs.databricks.com/gcp/ja/release-notes/product/2026/october'},
+ {d:'Agt 2026',s:'Fabric',h:'Workspace Relations API untuk alur kerja feature branch',b:'Pembaruan Fabric Agustus 2026 menambahkan API yang menautkan workspace fitur, yang dibuat otomatis oleh Azure DevOps atau GitHub Actions dari sebuah branch, ke workspace induknya.',u:'https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Fabric-August-2026-Feature-Summary/ba-p/5325824'},
+ {d:'Mar 2026',s:'Fabric',h:'OneLake Catalog Search API dan MCP tool dalam preview',b:'Item lintas workspace bisa dicari dari kode dengan satu request, bahkan tanpa tahu nama persisnya. Berguna untuk tooling otomasi dan agen AI yang perlu menemukan aset data.',u:'https://blog.fabric.microsoft.com/nl-nl/blog/fabric-march-2026-feature-summary'},
+ {d:'Mar 2026',s:'Fabric',h:'Perbandingan Spark application kini GA',b:'Hingga empat run Spark application bisa dibandingkan berdampingan, praktis untuk melihat efek perubahan setelan atau kode.',u:'https://learn.microsoft.com/en-us/fabric/fundamentals/whats-new-archive'},
+ {d:'Mei 2026',s:'Spark',h:'Apache Spark 4.1.2 dirilis',b:'Rilis pemeliharaan berisi perbaikan keamanan dan kebenaran untuk seri 4.1. Seri 4.1 membawa Spark Declarative Pipelines dan Real-Time Mode untuk Structured Streaming.',u:'https://spark.apache.org/releases/spark-release-4-1-2.html'},
+ {d:'2026',s:'Sertifikasi',h:'DP-700 punya tiga domain dengan bobot setara',b:'Outline skills measured terbaru membagi DP-700 menjadi implementasi dan pengelolaan, ingest dan transformasi, serta pemantauan dan optimasi, masing-masing 30 sampai 35 persen.',u:'https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-700'}
+];
+
+/* ---------- routing ---------- */
+const VIEWS = ['beranda','jalur','panduan','kamus','visual','lab','uji','karier','kabar'];
+let pendingFocus = null;
+function route(){
+  const h = location.hash.slice(1) || 'beranda';
+  let v = VIEWS.includes(h) ? h : null, anchor = null;
+  if(!v){ const el = document.getElementById(h); const sec = el && el.closest('.view'); if(sec){ v = sec.id.slice(2); anchor = el; } else v = 'beranda'; }
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $$('#nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if(v === 'beranda') renderHome();
+  if(v === 'jalur') renderRoad();
+  if(anchor) setTimeout(() => anchor.scrollIntoView({block:'start'}), 20);
+  else if(pendingFocus){ const f = pendingFocus; pendingFocus = null; setTimeout(f, 30); }
+  else window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+const VIEWOF = {lab:'lab', kamus:'kamus', visual:'visual', panduan:'panduan', uji:'uji'};
+function go(kind, id){
+  if(kind === 'lab') pendingFocus = () => { pickEx(id); $('#exT')?.scrollIntoView({block:'center'}); };
+  if(kind === 'kamus') pendingFocus = () => focusTerm(id);
+  if(kind === 'visual') pendingFocus = () => document.getElementById('vz-' + id)?.scrollIntoView({block:'start'});
+  if(kind === 'panduan') pendingFocus = () => document.getElementById('g-' + id)?.scrollIntoView({block:'start'});
+  if(kind === 'uji') pendingFocus = () => ujiTab('latih');
+  if(location.hash === '#' + VIEWOF[kind]){ const f = pendingFocus; pendingFocus = null; f && f(); } else location.hash = VIEWOF[kind];
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-term],[data-ex]'); if(!a) return;
+  e.preventDefault();
+  if(a.dataset.term) go('kamus', a.dataset.term); else go('lab', a.dataset.ex);
+});
+
+/* ---------- progres & beranda ---------- */
+const isDone = key => { const [k, id] = key.split(':'); return k === 'lab' ? solved.has(id) : doneItems.has(key); };
+const stageDone = s => s.it.filter(([k, id]) => isDone(k + ':' + id)).length;
+function pathPct(){ const all = ROAD.flatMap(s => s.it); return Math.round(100 * ROAD.reduce((n, s) => n + stageDone(s), 0) / all.length); }
+function renderHome(){
+  $('#homePath').innerHTML = ROAD.map((s, i) => `<li><a href="#jalur" data-stage="${i}"><span class="n">${i + 1}</span><span class="t">${esc(s.t)}</span><span class="p">${stageDone(s)} dari ${s.it.length}</span><span class="d">${lvHTML(s.lv, LVNAME[s.lv])} &nbsp;${esc(s.d)}</span></a></li>`).join('');
+  const next = ROAD.flatMap(s => s.it).find(([k, id]) => !isDone(k + ':' + id));
+  const b = $('#homeNext');
+  if(next && pathPct() > 0){ b.textContent = 'Lanjutkan: ' + itemName(next[0], next[1]); b.onclick = e => { e.preventDefault(); markOpen(next[0], next[1]); go(next[0], next[1]); }; }
+  else if(!next){ b.textContent = 'Jalur selesai, coba simulasi ujian'; b.onclick = e => { e.preventDefault(); location.hash = 'uji'; setTimeout(() => ujiTab('sim'), 40); }; }
+  else { b.textContent = 'Mulai dari tahap 1: Fondasi SQL'; b.onclick = null; }
+  $('#homeNews').innerHTML = NEWS.slice(0, 3).map(newsHTML).join('');
+}
+function markOpen(k, id){ if(k !== 'lab'){ doneItems.add(k + ':' + id); LS.set('done', [...doneItems]); } }
+function renderRoad(){
+  const p = pathPct(); $('#mPath').style.width = p + '%'; $('#stPath').textContent = p + '% selesai';
+  $('#roadmap').innerHTML = ROAD.map((s, i) => `<div class="stage"><div class="num">${i + 1}</div><div>
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(s.t)}</h3>${lvHTML(s.lv, LVNAME[s.lv])}</div>
+    <p class="mut small" style="margin:6px 0 0">${esc(s.d)}</p>
+    <ul class="items">${s.it.map(([k, id]) => { const dn = isDone(k + ':' + id); return `<li><button class="item${dn ? ' done' : ''}" data-k="${k}" data-id="${id}"><span class="k">${KIND[k]}</span><span>${esc(itemName(k, id))}</span><span class="s">${dn ? 'Selesai' : k === 'lab' ? 'Belum dijawab' : 'Belum dibuka'}</span></button></li>`}).join('')}</ul>
+    ${s.it.some(([k]) => k !== 'lab') ? `<button class="chip" style="margin-top:10px" data-reset="${i}">Hapus tanda dibuka di tahap ini</button>` : ''}</div></div>`).join('');
+}
+$('#roadmap').addEventListener('click', e => {
+  const b = e.target.closest('.item');
+  if(b){ markOpen(b.dataset.k, b.dataset.id); go(b.dataset.k, b.dataset.id); return; }
+  const r = e.target.closest('[data-reset]'); if(!r) return;
+  ROAD[+r.dataset.reset].it.forEach(([k, id]) => doneItems.delete(k + ':' + id)); LS.set('done', [...doneItems]); renderRoad();
+});
+
+/* ---------- kamus ---------- */
+function renderKamus(){
+  const q = $('#kq').value.trim().toLowerCase();
+  const list = KAMUS.filter(k => !q || (k.t + ' ' + k.en + ' ' + k.a).toLowerCase().includes(q)).sort((a, b) => a.t.localeCompare(b.t, 'id'));
+  $('#kn').textContent = list.length + ' istilah';
+  let last = '', html = '';
+  list.forEach(k => { const L = k.t[0].toUpperCase(); if(L !== last){ html += `<div class="letter" aria-hidden="true">${L}</div>`; last = L; }
+    html += `<div class="term" id="t-${k.id}"><h3>${esc(k.t)}</h3><div class="en">${esc(k.en)}</div><p style="margin:0">${esc(k.a)}</p><p class="eg"><b>Contoh kasus.</b> ${esc(k.c)}</p>
+    <a href="#${VIEWOF[k.l.t] || 'kamus'}" class="small" data-lk="${k.l.t}" data-lid="${k.l.id}">${KIND[k.l.t]}: ${esc(itemName(k.l.t, k.l.id))}</a></div>`; });
+  $('#kamus').innerHTML = html || '<p class="mut" style="margin-top:20px">Tidak ada istilah yang cocok dengan pencarian ini. Coba kata lain, misalnya "Delta" atau "skew".</p>';
+}
+$('#kq').addEventListener('input', renderKamus);
+$('#kamus').addEventListener('click', e => { const a = e.target.closest('[data-lk]'); if(a){ e.preventDefault(); go(a.dataset.lk, a.dataset.lid); } });
+function focusTerm(id){ $('#kq').value = ''; renderKamus(); const el = document.getElementById('t-' + id); if(!el) return; $$('.term.hl').forEach(x => x.classList.remove('hl')); el.classList.add('hl'); el.scrollIntoView({block:'center'}); }
+
+/* ---------- visual: join ---------- */
+const PL = [[1,'Andi'],[2,'Budi'],[3,'Citra'],[4,'Dewi']], PS = [[901,1,'Kopi'],[902,1,'Teh'],[903,3,'Roti'],[904,5,'Susu']];
+const JT = {INNER:'Hanya pasangan yang cocok di kedua tabel.',LEFT:'Semua pelanggan; kolom pesanan diisi NULL bila tidak ada pasangan.',RIGHT:'Semua pesanan; kolom pelanggan diisi NULL bila customer tidak dikenal (customer 5).',FULL:'Semua baris dari kedua sisi, dengan NULL di sisi yang tidak cocok.',SEMI:'Pelanggan yang punya minimal satu pesanan. Kolom pesanan tidak ikut, dan tidak ada duplikasi.',ANTI:'Pelanggan yang tidak punya pesanan sama sekali. Berguna untuk mencari data yatim.'};
+let jt = 'INNER';
+function renderJoin(){
+  $('#jtype').innerHTML = Object.keys(JT).map(k => `<button class="chip" aria-pressed="${k === jt}" data-j="${k}">${k === 'SEMI' || k === 'ANTI' ? 'LEFT ' + k : k}</button>`).join('');
+  const lm = new Set(PS.map(o => o[1]).filter(c => PL.some(p => p[0] === c))), rm = new Set(PS.filter(o => PL.some(p => p[0] === o[1])).map(o => o[0]));
+  let rows = [], cols = ['p.id','p.nama','o.order_id','o.produk'];
+  if(jt === 'SEMI' || jt === 'ANTI'){ cols = ['p.id','p.nama']; rows = PL.filter(p => lm.has(p[0]) === (jt === 'SEMI')).map(p => [p[0], p[1]]); }
+  else {
+    PL.forEach(p => { const os = PS.filter(o => o[1] === p[0]); if(os.length) os.forEach(o => rows.push([p[0], p[1], o[0], o[2]])); else if(jt === 'LEFT' || jt === 'FULL') rows.push([p[0], p[1], null, null]); });
+    if(jt === 'RIGHT' || jt === 'FULL') PS.filter(o => !rm.has(o[0])).forEach(o => rows.push([null, null, o[0], o[2]]));
+    if(jt === 'RIGHT') rows.sort((a, b) => (a[2] ?? 0) - (b[2] ?? 0));
+  }
+  $('#jl').innerHTML = '<tr><th>id</th><th>nama</th></tr>' + PL.map(p => { const keep = jt === 'ANTI' ? !lm.has(p[0]) : (lm.has(p[0]) || ['LEFT','FULL'].includes(jt)); return `<tr class="${keep ? 'hit' : 'miss'}"><td>${p[0]}</td><td>${p[1]}</td></tr>`}).join('');
+  $('#jr').innerHTML = '<tr><th>order_id</th><th>customer_id</th><th>produk</th></tr>' + PS.map(o => { const keep = ['SEMI','ANTI'].includes(jt) ? (jt === 'SEMI' && rm.has(o[0])) : (rm.has(o[0]) || ['RIGHT','FULL'].includes(jt)); return `<tr class="${keep ? 'hit' : 'miss'}"><td>${o[0]}</td><td>${o[1]}</td><td>${o[2]}</td></tr>`}).join('');
+  $('#jo').innerHTML = rows.length ? '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>' + rows.map(r => '<tr>' + r.map(v => v == null ? '<td class="null">NULL</td>' : `<td>${esc(v)}</td>`).join('') + '</tr>').join('') : '<tr><td>Tidak ada baris</td></tr>';
+  $('#jcount').textContent = rows.length + ' baris';
+  const kw = jt === 'SEMI' ? 'LEFT SEMI JOIN' : jt === 'ANTI' ? 'LEFT ANTI JOIN' : jt === 'FULL' ? 'FULL OUTER JOIN' : jt + ' JOIN';
+  $('#jsql').textContent = `SELECT ${cols.join(', ')}\nFROM pelanggan p\n${kw} pesanan o\n  ON o.customer_id = p.id;` + (jt === 'SEMI' || jt === 'ANTI' ? '\n-- sintaks Spark SQL; di SQL standar pakai ' + (jt === 'SEMI' ? 'EXISTS' : 'NOT EXISTS') : '');
+  $('#jexp').textContent = JT[jt] + (jt === 'INNER' || jt === 'LEFT' ? ' Andi muncul dua kali karena punya dua pesanan: join bisa menggandakan baris.' : '');
+}
+$('#jtype').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if(b){ jt = b.dataset.j; renderJoin(); } });
+
+/* ---------- visual: shuffle ---------- */
+const KEYC = {A:'var(--blue)',B:'var(--br)',C:'var(--gd)'}, EXW = 180, EXX = [15, 210, 405];
+let recs = [], shuffled = false, skew = false;
+function mkRecs(){
+  const keys = skew ? 'AAAAAAAAAAAAAABBC' : 'AAAAAABBBBBBCCCCCC';
+  recs = [...keys].map((k, i) => ({k, home: i % 3}));
+  for(let i = recs.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = recs[i].home; recs[i].home = recs[j].home; recs[j].home = t; }
+  shuffled = false; drawSh();
+}
+const partOf = r => shuffled ? {A:0, B:1, C:2}[r.k] : r.home;
+function pos(){ const slot = [0, 0, 0]; return recs.map(r => { const p = partOf(r), s = slot[p]++; return [EXX[p] + 24 + (s % 6) * 27, 60 + Math.floor(s / 6) * 30]; }); }
+function drawSh(){
+  const ps = pos();
+  let html = EXX.map((x, i) => `<rect x="${x}" y="34" width="${EXW}" height="130" rx="8" fill="none" stroke="currentColor" stroke-opacity=".3"/><text x="${x + EXW / 2}" y="24" text-anchor="middle" fill="currentColor" font-size="13">Executor ${i + 1}${shuffled ? ', partisi ' + 'ABC'[i] : ''}</text>`).join('');
+  html += recs.map((r, i) => `<g class="rec" style="transform:translate(${ps[i][0]}px,${ps[i][1]}px)"><circle r="11" style="fill:${KEYC[r.k]}"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--bg)">${r.k}</text></g>`).join('');
+  $('#shSvg').innerHTML = html;
+  const moved = recs.filter(r => shuffled && partOf(r) !== r.home).length, load = [0, 1, 2].map(i => recs.filter(r => partOf(r) === i).length);
+  $('#shInfo').innerHTML = shuffled ? `<b>${moved} dari ${recs.length} baris</b> berpindah executor lewat jaringan. Beban per partisi: ${load.join(', ')} baris. ` + (skew ? 'Partisi A memegang hampir semua baris, sehingga satu task jauh lebih lama dari yang lain. Solusinya salting kunci A, AQE skew join, atau broadcast bila ini join.' : 'Beban merata, jadi tiap task selesai kira-kira bersamaan.') : 'Sebelum shuffle, baris tersebar sesuai cara data dibaca dari file dan belum dikelompokkan per kunci.';
+  $('#shGo').disabled = shuffled;
+}
+$('#shGo').addEventListener('click', () => { shuffled = true; const ps = pos(); $$('#shSvg .rec').forEach((g, i) => g.style.transform = `translate(${ps[i][0]}px,${ps[i][1]}px)`); $('#shGo').disabled = true; setTimeout(drawSh, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 950); });
+$('#shReset').addEventListener('click', mkRecs);
+$('#shSkew').addEventListener('click', e => { skew = !skew; e.currentTarget.setAttribute('aria-pressed', skew); mkRecs(); });
+
+/* ---------- visual: partisi ---------- */
+const DATES = ['2026-11-26','2026-11-27','2026-11-28','2026-11-29','2026-11-30','2026-12-01'];
+const PF = [
+ {l:"WHERE tanggal = '2026-12-01'", f:d => d === '2026-12-01', e:'Filter pada kolom partisi: hanya satu folder yang dibaca.'},
+ {l:"WHERE tanggal >= '2026-11-29'", f:d => d >= '2026-11-29', e:'Rentang tanggal tetap bisa di-prune: tiga folder dibaca.'},
+ {l:"WHERE toko = 'Depok'", f:() => true, e:'Kolom toko bukan kolom partisi, jadi semua folder harus dibaca. Statistik file Delta masih bisa membantu melewati sebagian file.'},
+ {l:"WHERE date_format(tanggal,'yyyy-MM') = '2026-12'", f:() => true, e:'Fungsi pada kolom partisi bisa menghalangi pruning di sebagian mesin. Lebih aman ditulis sebagai rentang: tanggal >= ... AND tanggal < ...'},
+ {l:'(tanpa filter)', f:() => true, e:'Full scan: semua folder dibaca.'}
+];
+$('#pf').innerHTML = PF.map((p, i) => `<option value="${i}">${esc(p.l)}</option>`).join('');
+function renderPart(){
+  const p = PF[+$('#pf').value || 0], hit = DATES.filter(p.f);
+  $('#pfold').innerHTML = DATES.map(d => `<div class="folder ${p.f(d) ? 'scan' : 'skip'}">penjualan/tanggal=${d}/ <span style="margin-left:auto">${p.f(d) ? 'dibaca' : 'dilewati'}</span></div>`).join('');
+  $('#pstat').textContent = hit.length * 4 + ' dari ' + DATES.length * 4 + ' file dibaca';
+  $('#pexp').textContent = p.e + ' Setiap folder berisi 4 file.';
+}
+$('#pf').addEventListener('change', renderPart);
+
+/* ---------- visual: delta ---------- */
+const DV = [
+ {op:'CREATE TABLE dan INSERT', sql:"INSERT INTO produk VALUES\n (1,'Kopi',25000),(2,'Teh',18000);", t:[[1,'Kopi',25000],[2,'Teh',18000]], f:[['add','part-0001.parquet']], e:'Versi 0: tabel dibuat dan satu file Parquet ditambahkan.'},
+ {op:'INSERT', sql:"INSERT INTO produk VALUES (3,'Roti',15000);", t:[[1,'Kopi',25000],[2,'Teh',18000],[3,'Roti',15000]], f:[['add','part-0002.parquet']], e:'Insert menambah file baru; file lama tidak disentuh.'},
+ {op:'UPDATE', sql:"UPDATE produk SET harga = 27000\nWHERE nama = 'Kopi';", t:[[1,'Kopi',27000],[2,'Teh',18000],[3,'Roti',15000]], f:[['remove','part-0001.parquet'],['add','part-0003.parquet']], e:'Parquet tidak bisa diubah di tempat, jadi file berisi Kopi ditulis ulang. File lama ditandai remove tetapi masih ada di disk.'},
+ {op:'DELETE', sql:"DELETE FROM produk WHERE id = 2;", t:[[1,'Kopi',27000],[3,'Roti',15000]], f:[['remove','part-0003.parquet'],['add','part-0004.parquet']], e:'Delete juga menulis ulang file. Dengan deletion vectors, baris cukup ditandai tanpa menulis ulang file.'},
+ {op:'OPTIMIZE', sql:'OPTIMIZE produk;', t:[[1,'Kopi',27000],[3,'Roti',15000]], f:[['remove','part-0002.parquet'],['remove','part-0004.parquet'],['add','part-0005.parquet']], e:'Isi tabel tidak berubah; file kecil digabung menjadi satu file besar.'}
+];
+let dv = 4;
+function renderDelta(){
+  $('#dver').innerHTML = DV.map((v, i) => `<button class="chip" aria-pressed="${i === dv}" data-v="${i}">v${i}, ${v.op}</button>`).join('');
+  const v = DV[dv];
+  $('#dsql').textContent = v.sql + '\n\n-- membaca versi ini kemudian:\nSELECT * FROM produk VERSION AS OF ' + dv + ';';
+  $('#dtab').innerHTML = '<tr><th>id</th><th>nama</th><th>harga</th></tr>' + v.t.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2].toLocaleString('id-ID')}</td></tr>`).join('');
+  $('#dfile').textContent = String(dv).padStart(20, '0') + '.json';
+  $('#dlog').innerHTML = v.f.map(([a, f]) => `<div class="${a === 'add' ? 'add' : 'rm'}">${a === 'add' ? '+ add' : '- remove'}  ${f}</div>`).join('') + `<div>commitInfo: {"operation": "${v.op.split(' ')[0]}"}</div>`;
+  $('#dexp').textContent = v.e + (dv > 0 ? ' Setelah VACUUM melewati masa retensi, file yang ditandai remove benar-benar dihapus dan versi lama tidak bisa dibaca lagi.' : '');
+}
+$('#dver').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if(b){ dv = +b.dataset.v; renderDelta(); } });
+
+/* ---------- lab ---------- */
+let cur = null, tab = 'data', py = null, pyLoading = null, lastErr = '';
+function tableHTML(cols, rows){ return '<table><tr>' + cols.map(c => `<th>${esc(c)}</th>`).join('') + '</tr>' + rows.map(r => '<tr>' + r.map(v => v == null ? '<td class="mut">NULL</td>' : `<td>${esc(v)}</td>`).join('') + '</tr>').join('') + '</table>'; }
+function renderExList(){ $('#exlist').innerHTML = EX.map(e => `<li><button class="exbtn" aria-current="${e === cur}" data-id="${e.id}"><span>${esc(e.judul)}</span>${solved.has(e.id) ? '<span class="ok">Selesai</span>' : lvHTML(LVL[e.level], e.level)}</button></li>`).join(''); }
+function renderPane(){
+  $$('#v-lab .tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
+  if(tab === 'data') $('#exPane').innerHTML = cur.tabel.map(t => `<div class="note" style="margin:8px 0 4px">${esc(t.nama)}</div><div class="res">${tableHTML(t.kolom, t.baris)}</div>`).join('');
+  else if(tab === 'expect') $('#exPane').innerHTML = `<div class="res">${tableHTML(cur.harapan.kolom, cur.harapan.baris)}</div>`;
+  else $('#exPane').innerHTML = (solved.has(cur.id) ? '' : '<p class="note">Coba kerjakan dulu sebelum membuka pembahasan.</p>') + `<details${solved.has(cur.id) ? ' open' : ''}><summary style="min-height:44px;display:flex;align-items:center;font-weight:600">Tampilkan solusi SQL, versi PySpark, dan catatan</summary><pre>${esc(cur.solusi)}</pre><div class="note">PySpark</div><pre>${esc(cur.pyspark)}</pre><p>${esc(cur.catatan)}</p></details>`;
+}
+function pickEx(id){
+  if(!EX.length){ pendingEx = id; return; }
+  cur = EX.find(e => e.id === id) || EX[0]; tab = 'data';
+  $('#exT').textContent = cur.judul;
+  $('#exTag').innerHTML = `<span class="small mut">${esc(cur.topik)}</span>${lvHTML(LVL[cur.level], cur.level)}`;
+  $('#exQ').innerHTML = cur.soal;
+  $('#ed').value = LS.get('draft.' + cur.id, cur.awal);
+  $('#verdict').innerHTML = ''; $('#out').hidden = true; $('#aiHint').innerHTML = ''; lastErr = '';
+  renderExList(); renderPane();
+}
+let pendingEx = null;
+$('#exlist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if(b) pickEx(b.dataset.id); });
+$$('#v-lab .tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; renderPane(); }));
+$('#ed').addEventListener('input', () => LS.set('draft.' + cur.id, $('#ed').value));
+$('#ed').addEventListener('keydown', e => {
+  if(e.key === 'Tab' && !e.shiftKey && !e.ctrlKey){ e.preventDefault(); const t = e.target; t.setRangeText('  ', t.selectionStart, t.selectionEnd, 'end'); }
+  if(e.key === 'Escape') e.target.blur();
+  if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); runQ(); }
+});
+$('#resetEd').addEventListener('click', () => { $('#ed').value = cur.awal; LS.set('draft.' + cur.id, cur.awal); });
+const PYCODE = `
+import sqlite3, json
+def run_json(setup, sql):
+    con = sqlite3.connect(":memory:")
+    con.executescript(setup)
+    cols, rows, buf, stmts = [], [], "", []
+    for ch in sql:
+        buf += ch
+        if ch == ";" and sqlite3.complete_statement(buf):
+            stmts.append(buf); buf = ""
+    if buf.strip(): stmts.append(buf)
+    for s in stmts:
+        cur = con.execute(s)
+        if cur.description:
+            cols = [d[0] for d in cur.description]; rows = cur.fetchall()
+    return json.dumps({"kolom": cols, "baris": [list(r) for r in rows]})
+`;
+function loadPy(){
+  if(pyLoading) return pyLoading;
+  $('#eng').textContent = 'Mengunduh mesin SQL (Pyodide)…';
+  pyLoading = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload = async () => { try{ const p = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}); $('#eng').textContent = 'Memuat modul SQLite…'; await p.loadPackage('sqlite3'); p.runPython(PYCODE); py = p.globals.get('run_json'); $('#eng').textContent = 'Mesin SQL siap.'; res(); }catch(err){ rej(err); } };
+    s.onerror = () => rej(new Error('unduh gagal'));
+    document.head.appendChild(s);
+  }).catch(err => { pyLoading = null; $('#eng').textContent = 'Mesin SQL gagal dimuat. Periksa koneksi internet, lalu tekan Jalankan lagi.'; throw err; });
+  return pyLoading;
+}
+const norm = v => v == null ? '∅' : typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(Math.round(v * 1e4) / 1e4)) : String(v).trim();
+const sig = rows => rows.map(r => JSON.stringify(r.map(norm))).sort();
+async function runQ(){
+  const sql = $('#ed').value; if(!sql.trim()){ $('#verdict').innerHTML = '<div class="verdict no">Query masih kosong. Tulis SELECT dulu.</div>'; return; }
+  $('#run').disabled = true; $('#verdict').innerHTML = '<div class="verdict">Menjalankan query…</div>';
+  try{
+    await loadPy();
+    let r;
+    try{ r = JSON.parse(py(cur.setup, sql)); }
+    catch(err){ const msg = String(err.message || err).trim().split('\n').filter(Boolean).pop(); lastErr = msg; $('#verdict').innerHTML = `<div class="verdict no">Error SQL: ${esc(msg)}</div>`; $('#out').hidden = true; return; }
+    lastErr = '';
+    $('#out').hidden = false; $('#out').innerHTML = r.kolom.length ? tableHTML(r.kolom, r.baris) : '<p class="note" style="padding:12px">Query berjalan tetapi tidak mengembalikan baris. Akhiri dengan SELECT yang menampilkan hasilnya.</p>';
+    const h = cur.harapan, a = sig(r.baris), b = sig(h.baris);
+    if(r.kolom.length !== h.kolom.length) $('#verdict').innerHTML = `<div class="verdict no">Belum tepat: hasil Anda punya ${r.kolom.length} kolom, yang diharapkan ${h.kolom.length} (${esc(h.kolom.join(', '))}).</div>`;
+    else if(JSON.stringify(a) === JSON.stringify(b)){
+      solved.add(cur.id); LS.set('solved', [...solved]); renderExList();
+      $('#verdict').innerHTML = `<div class="verdict ok">Benar. ${r.baris.length} baris cocok. Buka tab Pembahasan untuk versi PySpark dan catatan.</div>`;
+    } else {
+      const miss = b.filter(x => !a.includes(x)).length, extra = a.filter(x => !b.includes(x)).length;
+      $('#verdict').innerHTML = `<div class="verdict no">Belum tepat: ${r.baris.length} baris, yang diharapkan ${h.baris.length}. ${miss} baris yang diharapkan tidak muncul, ${extra} baris seharusnya tidak ada.</div>`;
+    }
+  }catch(err){ $('#verdict').innerHTML = '<div class="verdict no">Mesin SQL tidak bisa dimuat di tampilan ini. Data, hasil yang diharapkan, dan pembahasan tetap bisa dibaca.</div>'; }
+  finally{ $('#run').disabled = false; }
+}
+$('#run').addEventListener('click', runQ);
+async function loadEx(){
+  $('#labLoad').hidden = false; $('#labLoad').className = 'verdict'; $('#labLoad').textContent = 'Memuat soal…';
+  try{
+    const r = await fetch('exercises.json'); if(!r.ok) throw new Error(r.status);
+    EX = await r.json();
+    $('#labLoad').hidden = true; $('#labBody').hidden = false;
+    pickEx(pendingEx || EX[0].id); pendingEx = null;
+    const d = EX.find(e => e.id === 'dedup'); $('#tryQ').innerHTML = d.soal; $('#tryQ').classList.remove('mut'); $('#tryData').innerHTML = tableHTML(d.tabel[0].kolom, d.tabel[0].baris);
+    if($('#v-jalur').classList.contains('on')) renderRoad(); if($('#v-beranda').classList.contains('on')) renderHome();
+  }catch(err){
+    $('#labLoad').className = 'verdict no'; $('#labLoad').innerHTML = 'Soal gagal dimuat. <button id="exRetry" style="margin-left:8px">Coba muat lagi</button>';
+    $('#tryQ').textContent = 'Soal gagal dimuat.'; $('#tryData').innerHTML = '<p class="note" style="padding:12px">Data contoh gagal dimuat.</p>';
+    $('#exRetry').addEventListener('click', loadEx);
+  }
+}
+
+/* ---------- AI (sample) ---------- */
+const samplePromise = window.claude && window.claude.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
+async function askAI(prompt, box, btn){
+  const sample = await samplePromise;
+  if(!sample){ box.innerHTML = '<div class="ai">Umpan balik AI hanya tersedia saat halaman ini dibuka di Claude.</div>'; return; }
+  btn.disabled = true; box.innerHTML = '<div class="ai">Menyusun umpan balik…</div>'; const out = box.firstChild;
+  try{ const r = await sample(prompt, {modelTier:'default', onText:({text}) => { out.textContent = text; }}); out.textContent = r.text; }
+  catch(err){ out.textContent = err && err.code === 'rate_limited' ? 'Terlalu banyak permintaan. Coba lagi beberapa saat lagi.' : err && err.code === 'not_granted' ? 'Izin memakai AI belum diberikan.' : 'Umpan balik gagal dimuat. Coba lagi.'; }
+  finally{ btn.disabled = false; }
+}
+$('#hint').addEventListener('click', () => askAI(
+  `Kamu mentor data engineering. Jawab dalam bahasa Indonesia, singkat (maksimal 6 kalimat). Beri PETUNJUK, bukan solusi lengkap; jangan menulis query final.\n\nSoal: ${$('#exQ').textContent}\n\nSkema dan data awal (SQLite):\n${cur.setup}\n\nKolom hasil yang diharapkan: ${cur.harapan.kolom.join(', ')}\n\nQuery peserta:\n${$('#ed').value}\n\n${lastErr ? 'Error terakhir: ' + lastErr : 'Status terakhir: ' + $('#verdict').textContent}\n\nJelaskan apa yang keliru atau langkah berikutnya, dan sebutkan fungsi atau konsep SQL yang relevan.`,
+  $('#aiHint'), $('#hint')));
+
+/* ---------- uji ---------- */
+function ujiTab(u){ $$('#ujiTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.u === u)); $$('[data-up]').forEach(p => p.hidden = p.dataset.up !== u); }
+$('#ujiTabs').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if(b) ujiTab(b.dataset.u); });
+let lExam = 'DP-700', lIdx = 0;
+const lPool = () => Q.filter(q => q.e === lExam);
+function renderL(picked){
+  const pool = lPool(), q = pool[lIdx];
+  $('#lInfo').textContent = `Soal ${lIdx + 1} dari ${pool.length}`;
+  $('#lQ').innerHTML = `<p style="font-size:18px;font-weight:500">${esc(q.q)}</p>` + q.o.map((o, i) => `<button class="opt${picked != null ? (i === q.a ? ' right' : i === picked ? ' wrong' : '') : ''}" data-i="${i}" ${picked != null ? 'disabled' : ''}>${'ABCD'[i]}. ${esc(o)}${picked != null && i === q.a ? ' (jawaban benar)' : picked === i ? ' (pilihan Anda)' : ''}</button>`).join('') +
+    (picked != null ? `<div class="expl"><b>${picked === q.a ? 'Tepat.' : 'Kurang tepat.'}</b> ${esc(q.x)}</div>` : '') +
+    `<div class="row" style="margin-top:14px"><button id="lPrev">Soal sebelumnya</button><button class="pri" id="lNext">Soal berikutnya</button></div>`;
+}
+$('#lQ').addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if(o){ renderL(+o.dataset.i); return; }
+  const n = lPool().length;
+  if(e.target.id === 'lNext'){ lIdx = (lIdx + 1) % n; renderL(); } if(e.target.id === 'lPrev'){ lIdx = (lIdx - 1 + n) % n; renderL(); }
+});
+$('#lExam').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if(!b) return; lExam = b.dataset.e; lIdx = 0; $$('#lExam [data-e]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderL(); });
+
+let sim = null, simT = null;
+const fmt = ms => String(Math.floor(ms / 60000)).padStart(2, '0') + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+function simIntro(){
+  clearInterval(simT); sim = null;
+  const best = LS.get('best', null);
+  $('#simBox').innerHTML = `<h3>Simulasi ujian berwaktu</h3><p class="mut">12 soal acak, 20 menit, pembahasan muncul setelah selesai. Nilai dikonversi ke skala 1000 dengan batas lulus 700 sebagai perkiraan; ujian asli memakai pembobotan sendiri.</p>
+   ${best ? `<p class="small">Skor terbaik Anda: <b>${best.s}</b> (${esc(best.e)}, ${esc(best.d)}).</p>` : ''}
+   <div class="row"><button class="pri" data-s="DP-700">Mulai simulasi DP-700</button><button class="pri" data-s="DP-600">Mulai simulasi DP-600</button></div>`;
+}
+function simRender(){
+  const q = sim.qs[sim.i];
+  $('#simBox').innerHTML = `<div class="row" style="justify-content:space-between"><span class="small"><b>${sim.e}</b>, soal ${sim.i + 1} dari ${sim.qs.length}</span><span class="timer" id="simClock" aria-label="Sisa waktu">${fmt(Math.max(0, sim.end - Date.now()))}</span></div>
+   <div class="meter" style="margin:12px 0"><i style="width:${100 * (sim.i + 1) / sim.qs.length}%"></i></div><div class="q"><p style="font-size:18px;font-weight:500">${esc(q.q)}</p>` +
+   q.o.map((o, i) => `<button class="opt" aria-pressed="${sim.ans[sim.i] === i}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('') + `</div>
+   <div class="row" style="margin-top:14px"><button data-nav="-1" ${sim.i ? '' : 'disabled'}>Soal sebelumnya</button>${sim.i < sim.qs.length - 1 ? '<button class="pri" data-nav="1">Soal berikutnya</button>' : '<button class="pri" data-fin="1">Selesai dan lihat nilai</button>'}<span class="note">${sim.ans.filter(a => a != null).length} terjawab</span></div>`;
+}
+function simFinish(){
+  clearInterval(simT);
+  const right = sim.qs.filter((q, i) => sim.ans[i] === q.a).length, score = Math.round(100 + 900 * right / sim.qs.length);
+  const best = LS.get('best', null); if(!best || score > best.s) LS.set('best', {s: score, e: sim.e, d: new Date().toLocaleDateString('id-ID')});
+  $('#simBox').innerHTML = `<h3>Hasil simulasi ${sim.e}</h3><p style="font-size:20px"><b>${score}</b> dari 1000 (${right} dari ${sim.qs.length} benar). ${score >= 700 ? 'Di atas batas lulus 700.' : 'Masih di bawah batas lulus 700.'}</p>` +
+   sim.qs.map((q, i) => `<div class="expl" style="margin-bottom:10px"><b>${sim.ans[i] === q.a ? 'Benar' : 'Salah'}: ${esc(q.q)}</b><br><span class="small">Jawaban benar: ${esc(q.o[q.a])}${sim.ans[i] != null && sim.ans[i] !== q.a ? '. Jawaban Anda: ' + esc(q.o[sim.ans[i]]) : sim.ans[i] == null ? '. Tidak dijawab' : ''}.</span><br>${esc(q.x)}</div>`).join('') +
+   '<button class="pri" data-again="1">Ulangi simulasi</button>';
+  sim = null;
+}
+$('#simBox').addEventListener('click', e => {
+  const s = e.target.closest('[data-s]');
+  if(s){ const pool = Q.filter(q => q.e === s.dataset.s).slice().sort(() => Math.random() - .5).slice(0, 12); sim = {e: s.dataset.s, qs: pool, ans: pool.map(() => null), i: 0, end: Date.now() + 20 * 60000}; simRender(); simT = setInterval(() => { if(!sim) return; if(Date.now() >= sim.end) return simFinish(); const c = $('#simClock'); if(c) c.textContent = fmt(sim.end - Date.now()); }, 1000); return; }
+  if(!sim){ if(e.target.closest('[data-again]')) simIntro(); return; }
+  const o = e.target.closest('.opt'); if(o){ sim.ans[sim.i] = +o.dataset.i; simRender(); $(`#simBox .opt[data-i="${o.dataset.i}"]`).focus(); return; }
+  const n = e.target.closest('[data-nav]'); if(n){ sim.i += +n.dataset.nav; simRender(); return; }
+  if(e.target.closest('[data-fin]')) simFinish();
+});
+
+let ivC = 'Semua';
+function renderIV(){
+  const cats = ['Semua', ...new Set(IV.map(x => x.c))];
+  $('#ivCat').innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === ivC}" data-c="${c}">${c}</button>`).join('');
+  $('#ivList').innerHTML = IV.map((x, i) => [x, i]).filter(([x]) => ivC === 'Semua' || x.c === ivC).map(([x, i]) => `<details class="case"><summary>${esc(x.q)}</summary>
+    <label for="iva${i}">Jawaban Anda</label><textarea id="iva${i}" rows="4" style="font-family:inherit">${esc(LS.get('iv.' + i, ''))}</textarea>
+    <div class="row" style="margin:10px 0"><button data-ai="${i}">Nilai jawaban saya dengan AI</button><button data-show="${i}">Tampilkan contoh jawaban</button></div><div id="ivai${i}" aria-live="polite"></div>
+    <div class="expl" id="ivm${i}" hidden><b>Contoh jawaban.</b> ${esc(x.a)}</div><div style="height:12px"></div></details>`).join('');
+}
+$('#ivCat').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(b){ ivC = b.dataset.c; renderIV(); } });
+$('#ivList').addEventListener('input', e => { if(e.target.id.startsWith('iva')) LS.set('iv.' + e.target.id.slice(3), e.target.value); });
+$('#ivList').addEventListener('click', e => {
+  const s = e.target.closest('[data-show]'); if(s){ $('#ivm' + s.dataset.show).hidden = false; return; }
+  const a = e.target.closest('[data-ai]'); if(!a) return; const i = +a.dataset.ai, ans = $('#iva' + i).value.trim();
+  if(!ans){ $('#ivai' + i).innerHTML = '<p class="note">Tulis jawaban Anda dulu di kotak di atas.</p>'; return; }
+  askAI(`Kamu interviewer data engineer senior di Indonesia. Nilai jawaban kandidat dalam bahasa Indonesia: beri skor 1 sampai 5, dua hal yang sudah baik, dua hal yang kurang atau keliru, dan satu kalimat contoh perbaikan. Maksimal 150 kata, tanpa markdown.\n\nPertanyaan: ${IV[i].q}\n\nRujukan jawaban yang baik: ${IV[i].a}\n\nJawaban kandidat: ${ans}`, $('#ivai' + i), a);
+});
+function renderSD(){
+  $('#sdList').innerHTML = SD.map((x, i) => `<details class="case"${i === 0 ? ' open' : ''}><summary>${esc(x.t)}</summary><p>${esc(x.s)}</p>
+   <label for="sda${i}">Rancangan Anda</label><textarea id="sda${i}" rows="6" style="font-family:inherit">${esc(LS.get('sd.' + i, ''))}</textarea>
+   <div class="row" style="margin:10px 0"><button data-sdai="${i}">Review rancangan saya dengan AI</button><button data-sdshow="${i}">Tampilkan contoh jawaban</button></div><div id="sdai${i}" aria-live="polite"></div>
+   <div id="sdm${i}" hidden>${x.a.map(([h, b]) => `<h4>${esc(h)}</h4><p>${esc(b)}</p>`).join('')}</div><div style="height:12px"></div></details>`).join('');
+}
+$('#sdList').addEventListener('input', e => { if(e.target.id.startsWith('sda')) LS.set('sd.' + e.target.id.slice(3), e.target.value); });
+$('#sdList').addEventListener('click', e => {
+  const s = e.target.closest('[data-sdshow]'); if(s){ $('#sdm' + s.dataset.sdshow).hidden = false; return; }
+  const a = e.target.closest('[data-sdai]'); if(!a) return; const i = +a.dataset.sdai, ans = $('#sda' + i).value.trim();
+  if(!ans){ $('#sdai' + i).innerHTML = '<p class="note">Tulis rancangan Anda dulu di kotak di atas.</p>'; return; }
+  askAI(`Kamu interviewer system design untuk posisi data engineer senior. Review rancangan kandidat dalam bahasa Indonesia, maksimal 200 kata, tanpa markdown: apa yang kuat, kebutuhan atau estimasi yang terlewat, risiko (skala, skew, idempotensi, biaya), dan dua pertanyaan lanjutan yang akan kamu ajukan.\n\nSkenario: ${SD[i].s}\n\nRancangan kandidat: ${ans}`, $('#sdai' + i), a);
+});
+
+/* ---------- karier ---------- */
+let jTools = new Set(), dbJobs = [], dbState = 'loading';
+function renderJobs(){
+  $('#jtools').innerHTML = '<span class="mut small" style="margin-right:4px">Tools:</span>' + TOOLS.map(t => `<button class="chip" aria-pressed="${jTools.has(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  const q = $('#jq').value.toLowerCase(), r = $('#jrole').value, m = $('#jmode').value;
+  const all = [...dbJobs.map(j => ({...j, real: true})), ...JOBS];
+  const list = all.filter(j => (!r || j.r === r) && (!m || j.m === m) && [...jTools].every(t => (j.t || []).includes(t)) && (!q || (j.p + ' ' + j.co + ' ' + j.k).toLowerCase().includes(q)));
+  const st = dbState === 'loading' ? 'Memuat lowongan dari pengelola situs. ' : dbState === 'error' ? 'Lowongan dari pengelola situs gagal dimuat. ' : dbState === 'none' ? '' : dbJobs.length ? dbJobs.length + ' lowongan dari pengelola situs. ' : 'Pengelola situs belum memasang lowongan. ';
+  $('#jnote').textContent = st + 'Lowongan bertanda "contoh" adalah data contoh untuk memperlihatkan fitur, bukan lowongan nyata.';
+  $('#jobs').innerHTML = list.length ? list.map(j => {
+    const prep = (j.t || []).map(t => PREP[t]).filter(Boolean)[0];
+    return `<div class="job"><h3>${esc(j.p)}${j.real ? '' : '<span class="sample">contoh</span>'}</h3>
+    <div class="meta">${esc(j.co)}, ${esc(j.k)}. ${esc(j.r)}, ${esc(j.m)}${j.lv ? ', ' + esc(j.lv) : ''}.</div>
+    <div class="tools">${(j.t || []).map(esc).join(' · ')}</div>
+    <div class="act">${j.real && /^https:\/\//.test(j.u || '') ? `<a class="btn pri" href="${esc(j.u)}" target="_blank" rel="noopener">Lamar di situs perusahaan</a>` : ''}${prep ? `<a class="btn" href="${prep[0]}">${prep[1]}</a>` : ''}</div></div>`;
+  }).join('') : '<p class="mut" style="padding:18px 0;border-top:1px solid var(--line)">Belum ada lowongan yang cocok dengan filter ini. Kurangi filter tools atau kosongkan pencarian.</p>';
+}
+$('#jtools').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(!b) return; const t = b.dataset.t; jTools.has(t) ? jTools.delete(t) : jTools.add(t); renderJobs(); });
+['#jq','#jrole','#jmode'].forEach(s => $(s).addEventListener('input', renderJobs));
+
+/* ---------- kabar ---------- */
+const newsHTML = n => `<div class="news"><div class="d">${esc(n.d)}<br>${esc(n.s)}</div><div><h3>${esc(n.h)}</h3><p class="mut" style="margin-bottom:6px">${esc(n.b)}</p><a class="small" href="${esc(n.u)}" target="_blank" rel="noopener">Baca sumber aslinya</a></div></div>`;
+$('#news').innerHTML = NEWS.map(newsHTML).join('');
+$('#nlT').addEventListener('click', e => { const b = e.target.closest('.chip'); if(b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+const mq = matchMedia('(max-width:860px)'); const kg = () => $('#kabarGrid').style.gridTemplateColumns = mq.matches ? '1fr' : 'minmax(0,7fr) minmax(0,4fr)'; mq.addEventListener('change', kg); kg();
+
+/* ---------- db: newsletter & lowongan ---------- */
+const hasClaude = !!(window.claude && window.claude.use);
+const dbP = hasClaude ? window.claude.use('db').catch(() => null) : Promise.resolve(null);
+const userP = hasClaude ? window.claude.use('user').catch(() => null) : Promise.resolve(null);
+$('#nlForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#nlE').value.trim(), topik = $$('#nlT .chip[aria-pressed=true]').map(b => b.dataset.v);
+  if(!topik.length){ $('#nlMsg').textContent = 'Pilih minimal satu topik.'; return; }
+  $('#nlMsg').textContent = 'Menyimpan pendaftaran…';
+  const db = await dbP, user = await userP;
+  if(!db || !user){ $('#nlMsg').textContent = 'Pendaftaran hanya bisa disimpan saat halaman ini dibuka di Claude dalam keadaan masuk.'; return; }
+  try{ const id = await user.id(); await db.collection('subscribers').doc(id).set({email, topik, at: new Date().toISOString()}); $('#nlMsg').textContent = 'Tercatat: ' + email + '. Anda akan menerima edisi pertama saat pengiriman email aktif.'; }
+  catch(err){ $('#nlMsg').textContent = 'Pendaftaran gagal disimpan. Coba lagi beberapa saat lagi.'; }
+});
+$('#jForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('#f7').value.trim(); if(!/^https:\/\//.test(u)){ $('#jMsg').textContent = 'Tautan lamaran harus diawali https://'; return; }
+  const db = await dbP; if(!db){ $('#jMsg').textContent = 'Lowongan hanya bisa diterbitkan saat halaman ini dibuka di Claude.'; return; }
+  const job = {p: $('#f1').value.trim(), co: $('#f2').value.trim(), k: $('#f3').value.trim(), r: $('#f4').value, m: $('#f5').value, t: $('#f6').value.split(',').map(s => s.trim()).filter(Boolean), u, at: new Date().toISOString()};
+  $('#jMsg').textContent = 'Menerbitkan…';
+  try{ await db.collection('jobs').doc('j' + Date.now()).set(job); $('#jMsg').textContent = 'Lowongan diterbitkan dan tampil di daftar.'; e.target.reset(); }
+  catch(err){ $('#jMsg').textContent = 'Gagal menerbitkan. Hanya pemilik atau editor situs yang bisa memasang lowongan.'; }
+});
+dbP.then(db => {
+  if(!db){ dbState = 'none'; renderJobs(); return; }
+  const tm = setTimeout(() => { if(dbState === 'loading'){ dbState = 'error'; renderJobs(); } }, 10000);
+  try{ db.collection('jobs').orderBy('at', 'desc').limit(100).onSnapshot(snap => { clearTimeout(tm); dbState = 'ok'; dbJobs = (snap.docs || snap).map(d => (typeof d.data === 'function' ? d.data() : d.data || d)).filter(j => j && j.p); renderJobs(); }, () => { clearTimeout(tm); dbState = 'error'; renderJobs(); }); }
+  catch(err){ clearTimeout(tm); dbState = 'error'; renderJobs(); }
+});
+
+/* ---------- init ---------- */
+syncTheme(); renderKamus(); renderJoin(); mkRecs(); renderPart(); renderDelta(); renderL(); simIntro(); renderIV(); renderSD(); renderJobs(); route(); loadEx();
+}
+</script>
+</body>
+</html>
